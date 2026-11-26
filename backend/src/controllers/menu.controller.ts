@@ -1,5 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import { getAllCategories } from "../services/menu.services.js";
+import createApiResponse from "../utils/ApiResponse.js";
+
 
 export const getCategories = async (
   req: Request,
@@ -9,11 +11,9 @@ export const getCategories = async (
   try {
     const categories = await getAllCategories();
 
-    res.status(200).json({
-      success: true,
-      message: "Categories fetched successfully",
-      data: categories,
-    });
+    res.status(200).json(
+      createApiResponse("Categories fetched successfully", categories)
+    );
   } catch (error) {
     next(error);
   }
