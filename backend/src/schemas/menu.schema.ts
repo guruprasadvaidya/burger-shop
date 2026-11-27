@@ -1,0 +1,37 @@
+import z from "zod";
+
+/*why name export  
+amed exports let us import exactly the schema we need. 
+We can import multiple schemas from the same file without confusion.
+
+*/ 
+
+export const menuItemSchema = z.object ({
+   name:z.string().min(3),
+   price:z.number().positive(),
+   categoryId:z.number().int().positive()
+}) 
+
+ export const menuItemIdParamSchema = z.object({
+    // z.coerce.number() converts the input into a number before validating it.
+  id:z.coerce.number().int().positive()
+
+ })
+
+ export const menuItemsQuerySchema = z.object({
+
+    category:z.string().optional(),
+    search:z.string().optional(),
+
+//We need to convert the query string "true" or "false" into an actual boolean.
+//Boolean("true") → true and Boolean("false") → also true , so z.coerce.boolean() is unsafe here.
+//use Zod's z.stringbool(), It converts string values into booleans: "true" → true ,"false" → false,"yes" → true,"no" → false,"anything-else" → validation error
+    featured:z.stringbool({
+         truthy: ["true"],
+        falsy: ["false"]
+    }).optional(),
+    page:z.coerce.number().int().positive().default(1),
+    limit:z.coerce.number().int().positive().max(50).default(10)
+
+ })
+
