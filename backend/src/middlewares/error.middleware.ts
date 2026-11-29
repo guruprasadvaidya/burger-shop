@@ -10,6 +10,7 @@ const errorMiddleware =
         next: NextFunction
     ) =>
          {
+            console.error(err);
            let statusCode: number;
          let errorMessage: string;
 

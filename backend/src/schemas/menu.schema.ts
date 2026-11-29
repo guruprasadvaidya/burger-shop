@@ -34,4 +34,6 @@ export const menuItemSchema = z.object ({
     limit:z.coerce.number().int().positive().max(50).default(10)
 
  })
-
+ 
+ //We want TypeScript to automatically understand the type of data this schema produces.
+export type MenuItemsQuery = z.infer<typeof menuItemsQuerySchema>;
