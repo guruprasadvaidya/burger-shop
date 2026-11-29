@@ -52,10 +52,10 @@ try{
 const query = res.locals.validateData
 
 //The controller needs the fetched menu items to send them to the frontend through our API response.
-const menuItems = await fetchAllMenuItems(query);
+const result = await fetchAllMenuItems(query);
 
 res.status(200).json(
-  createApiResponse("Menu items fetched successfully", menuItems)
+  createApiResponse("Menu items fetched successfully", result)
 );
 } catch (error) {
   next(error);
