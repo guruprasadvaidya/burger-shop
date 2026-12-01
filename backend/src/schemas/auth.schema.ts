@@ -26,4 +26,19 @@ export const signupSchema = z.object({
     .string()
     .min(8, "Password must contain at least 8 characters"),
 });
+
+export const loginSchema = z.object({
+ 
+  email: z
+    .string()
+    .trim()
+    .email("Please enter a valid email")
+    .transform((value) => value.toLowerCase()),
+
+  password: z
+    .string()
+    .min(8, "Password must contain at least 8 characters"),
+})
+
 export type SignupData = z.infer<typeof signupSchema>;
+export type LoginData = z.infer<typeof loginSchema>;
