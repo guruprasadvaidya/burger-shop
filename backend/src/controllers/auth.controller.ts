@@ -1,6 +1,7 @@
 import type { Request, Response } from "express";
-import { signupUser } from "../services/auth.service.js";
+import { signupUser, loginUser } from "../services/auth.service.js";
 
+// for signUp users(new one)
 export const  signup = async (
 
     req: Request,
@@ -26,4 +27,44 @@ res.status(201).json({
     },
 });
 
-}
+};
+
+// logIn Users(existing one)
+
+export const login = async (
+
+    req: Request,
+    res: Response
+
+) => {
+
+// 1. Get Validated login data
+
+const data = res.locals.validateData;
+
+// 2. call login service
+
+const result = await loginUser(data);
+
+// 3. set JWT Cookie
+
+// syntax: cookieName, value , options
+res.cookie("token", result.token, {
+httpOnly:true,
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge: 7 * 24 * 60 * 60 * 1000,
+
+});
+
+// 4. send Response 
+
+// Login authenticates an existing user → 200 OK.
+res.status(200).json({
+    success:true,
+    message:"User logged In Successfully!",
+    data: {
+        user: result.user
+    }
+});
+};

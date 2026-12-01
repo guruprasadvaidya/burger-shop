@@ -1,11 +1,13 @@
 import {prisma} from "../config/prisma.js";
 import bcrypt from "bcrypt";
-import type { SignupData } from "../schemas/auth.schema.js";
+import type { SignupData, LoginData } from "../schemas/auth.schema.js";
 import ApiError from "../utils/ApiError.js";
 import jwt  from "jsonwebtoken";
 import { JWT_SECRET } from "../config/env.js";
 
 
+
+// SignUp new user
 export const signupUser = async (data:SignupData) => {
 
     // 1. Check existing user
@@ -82,5 +84,62 @@ token: token
 
 }
 
+// Login User(existing user)
+
+export const loginUser = async (data: LoginData) => {
+
+    // 1. find user by email
+
+    const existingUser = await prisma.users.findUnique({
+where:{
+    email: data.email
+}
+});
+
+// 2. reject if user doesnt exist
+
+if(!existingUser) {
+    throw new ApiError(401,"Invalid email or password")
+}
+
+// 3. compare entered password with stored password
+
+const isPasswordValid = await bcrypt.compare(
+    data.password,
+    existingUser.password_hash
+);
+
+if(!isPasswordValid){
+    throw new ApiError(401,"Invalid email or password")
+}
+
+// 4. Generate JWT
+
+const token = jwt.sign(
+{
+
+// payload
+userId: existingUser.id,
+role: existingUser.role
+
+},
+
+    // jwt secret
+    JWT_SECRET
+,
+{
+    // EXPIRY
+    expiresIn: "7d"
+});
 
 
+//5. return safe user data n token
+
+// when we return it also returning password_hash string too, which we dont want too, 
+// so we excluding password_hash and collect all remaining property in a new user obj.. 
+// its called JS object destructing with rest operator
+const {password_hash, ...user} = existingUser
+return {
+    user, token
+};
+};
