@@ -6,6 +6,9 @@ import cors from "cors";
 
 import menuRouter from "./routes/menu.routes.js";
 import errorMiddleware  from "./middlewares/error.middleware.js"
+
+import authRouter from "./routes/auth.routes.js"
+
 //Creates our Express application.
 const app = express();
 
@@ -28,6 +31,9 @@ app.get("/", (req, res) => {
 
 // 4. Global error handling
 app.use(errorMiddleware);
+
+//  Route for AUTH
+app.use("/api/auth", authRouter )
 
 // Start server
 const PORT = Number(process.env.PORT) || 8000;
