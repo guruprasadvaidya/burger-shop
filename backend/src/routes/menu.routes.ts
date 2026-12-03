@@ -2,7 +2,8 @@ import { Router } from "express";
 import * as menuController from "../controllers/menu.controller.js";
 import validate from "../middlewares/validate.middleware.js";
 import {menuItemIdParamSchema, menuItemsQuerySchema} from "../schemas/menu.schema.js";
-
+import authMiddleware from "../middlewares/auth.middleware.js";
+import authorize from "../middlewares/authorize.middleware.js";
 
 const router = Router();
 
@@ -18,7 +19,13 @@ router.get("/items/:id", validate(menuItemIdParamSchema,"params"), menuControlle
 //ex:GET /api/menu/items?category=Burgers&page=1
 router.get("/items", validate(menuItemsQuerySchema, "query"), menuController.getAllMenuItems);  
 
-
+// temporary test for authorization for admin role
+// router.get("/test-admin" ,authMiddleware, authorize("ADMIN"), (req,res)=> {
+//     res.status(200).json({
+//         success:true,
+//         message:"Admin access granted."
+//     })
+// }); 
 
 
 export default router;
