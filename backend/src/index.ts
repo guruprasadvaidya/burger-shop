@@ -3,6 +3,7 @@ import "dotenv/config";
 
 import express from "express";
 import cors from "cors";
+import cookieParser from "cookie-parser";
 
 import menuRouter from "./routes/menu.routes.js";
 import errorMiddleware  from "./middlewares/error.middleware.js"
@@ -15,11 +16,17 @@ const app = express();
 // Global middlewares
 app.use(cors());
 app.use(express.json());
+app.use(cookieParser());
 
 // Routes
 app.use("/api/menu", menuRouter);
 // mouting the menuRouter to the /api/menu path, so that all routes defined in menuRouter will be prefixed with /api/menu.
 //  For example, the GET route for categories will be accessible at /api/menu/categories.
+
+
+//  Route for AUTH
+app.use("/api/auth", authRouter )
+
 
 //  root route
 app.get("/", (req, res) => {
@@ -29,11 +36,10 @@ app.get("/", (req, res) => {
   });
 });
 
-// 4. Global error handling
-app.use(errorMiddleware);
 
-//  Route for AUTH
-app.use("/api/auth", authRouter )
+
+//  Global error handling
+app.use(errorMiddleware);
 
 // Start server
 const PORT = Number(process.env.PORT) || 8000;

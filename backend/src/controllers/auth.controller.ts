@@ -68,3 +68,22 @@ res.status(200).json({
     }
 });
 };
+
+// authentication
+export const getCurrentUser = async (
+      req: Request,
+    res: Response
+) => {
+
+ //This retrieves the authenticated user's database record that  authMiddleware stored
+const user = res.locals.user;
+
+res.status(200).json({
+    success:true,
+    message:"user fetched successfully",
+    data:{
+        user
+    }
+})
+
+}
