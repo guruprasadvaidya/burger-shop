@@ -87,3 +87,26 @@ res.status(200).json({
 })
 
 }
+
+// LOGOUT 
+
+export const logout = async (
+    req: Request,
+    res: Response
+) => {
+
+res.clearCookie("token", {
+    httpOnly:true,
+
+    //Controls whether the browser sends the cookie over HTTPS only.
+    // production → secure: true → Cookie is sent only over HTTPS. development → secure: false → Cookie can work over local HTTP (localhost).
+    secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",  //samesite =Controls cross-site cookie sending.Helps reduce CSRF
+});
+
+res.status(200).json({
+    success:true,
+    message: "User Logged Out Successfully",
+})
+
+}
