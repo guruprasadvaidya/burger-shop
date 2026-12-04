@@ -72,18 +72,18 @@ export const updateAddress = async (
   addressId: number,
   data: UpdateAddressData,
 ) => {
-  const existingAddress = await prisma.addresses.findFirst({
-    where: {
-      user_id: userId,
-      id: addressId,
-    },
-  });
-
-  if (!existingAddress) {
-    throw new ApiError(404, "Address not found");
-  }
-
   return prisma.$transaction(async (tx) => {
+    const existingAddress = await tx.addresses.findFirst({
+      where: {
+        user_id: userId,
+        id: addressId,
+      },
+    });
+
+    if (!existingAddress) {
+      throw new ApiError(404, "Address not found");
+    }
+
     if (data.isDefault === true) {
       await tx.addresses.updateMany({
         where: {
@@ -116,18 +116,18 @@ export const updateAddress = async (
 // delete Adderess:emove an address and select a replacement default if needed
 
 export const deleteAddress = async (userId: number, addressId: number) => {
-  const existingAddress = await prisma.addresses.findFirst({
-    where: {
-      id: addressId,
-      user_id: userId,
-    },
-  });
-
-  if (!existingAddress) {
-    throw new ApiError(404, "Address not found");
-  }
-
   return prisma.$transaction(async (tx) => {
+    const existingAddress = await tx.addresses.findFirst({
+      where: {
+        id: addressId,
+        user_id: userId,
+      },
+    });
+
+    if (!existingAddress) {
+      throw new ApiError(404, "Address not found");
+    }
+
     await tx.addresses.delete({
       where: {
         id: addressId,
@@ -135,7 +135,6 @@ export const deleteAddress = async (userId: number, addressId: number) => {
     });
 
     if (existingAddress.is_default) {
-      // Find and promote the newest remaining address
       const replacementAddress = await tx.addresses.findFirst({
         where: {
           user_id: userId,
@@ -146,7 +145,6 @@ export const deleteAddress = async (userId: number, addressId: number) => {
         },
       });
 
-      // If the customer has no other addresses, this query returns null
       if (replacementAddress) {
         await tx.addresses.update({
           where: {

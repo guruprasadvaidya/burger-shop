@@ -41,10 +41,7 @@ export const updateAddressSchema = createAddressSchema
   .refine((data) => Object.keys(data).length > 0, {
     message: "At least one field is required to update an address",
   });
-    console.log(
-  "Empty update schema test:",
-  updateAddressSchema.safeParse({}),
-);
+   
 
 export type CreateAddressData = z.infer<typeof createAddressSchema>;
 export type UpdateAddressData = z.infer<typeof updateAddressSchema>;
