@@ -14,7 +14,7 @@ export const menuItemSchema = z.object ({
 
  export const menuItemIdParamSchema = z.object({
     // z.coerce.number() converts the input into a number before validating it.
-  id:z.coerce.number().int().positive()
+  id:z.coerce.number().int().positive().max(2147483647, "ID is too large"),
 
  })
 

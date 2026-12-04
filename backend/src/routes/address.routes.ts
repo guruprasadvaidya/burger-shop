@@ -12,6 +12,7 @@ import {
   createAddressSchema,
   updateAddressSchema,
 } from "../schemas/address.schema.js";
+import { menuItemIdParamSchema } from "../schemas/menu.schema.js";
 // creates a router
 const router = Router();
 
@@ -26,11 +27,14 @@ router.post("/", validate(createAddressSchema, "body"), createAddress);
 
 router.put(
   "/:id",
+  validate(menuItemIdParamSchema, "params"),
   validate(updateAddressSchema, "body"),
   updateAddress,
 );
 
-router.delete("/:id", deleteAddress);
+router.delete("/:id",
+   validate(menuItemIdParamSchema, "params"),
+  deleteAddress);
 
 
 
