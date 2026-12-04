@@ -9,6 +9,7 @@ import menuRouter from "./routes/menu.routes.js";
 import errorMiddleware  from "./middlewares/error.middleware.js"
 
 import authRouter from "./routes/auth.routes.js"
+import addressRouter from "./routes/address.routes.js";
 
 //Creates our Express application.
 const app = express();
@@ -27,6 +28,8 @@ app.use("/api/menu", menuRouter);
 //  Route for AUTH
 app.use("/api/auth", authRouter )
 
+// route for ADDRESS
+app.use("/api/addresses", addressRouter);
 
 //  root route
 app.get("/", (req, res) => {

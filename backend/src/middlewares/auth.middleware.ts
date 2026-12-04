@@ -53,15 +53,20 @@ if(!Number.isInteger(decoded.userId)) {
             id:true,
             name:true,
             email:true,
-            role:true    
+            role:true 
+               
 
         }
+        
     }
+    
  )
+ 
 
  if(!user){
     throw new ApiError(401,"User not found")
  }
+
 
  // store the database user record in res.locals.user so,
  // the next middleware or controller can access it.

@@ -3,6 +3,13 @@
 
 import { z } from "zod";
 
+// for resuablity
+export const phoneSchema = z
+    .string()
+    .trim()
+    .min(10, "Phone number must contain at least 10 characters")
+    .max(15, "Phone number cannot exceed 15 characters");
+
 export const signupSchema = z.object({
   name: z
     .string()
@@ -16,11 +23,7 @@ export const signupSchema = z.object({
     .email("Please enter a valid email")
     .transform((value) => value.toLowerCase()),
 
-  phone: z
-    .string()
-    .trim()
-    .min(10, "Phone number must contain at least 10 characters")
-    .max(15, "Phone number cannot exceed 15 characters"),
+phone: phoneSchema,
 
   password: z
     .string()
