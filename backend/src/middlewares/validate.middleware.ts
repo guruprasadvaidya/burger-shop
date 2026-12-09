@@ -7,7 +7,6 @@ import {z} from "zod";
 import ApiError from "../utils/ApiError.js";
 
 
-
 const validate = ( 
     //schema: Zod rules should we apply
     schema: z.ZodType,
@@ -31,7 +30,6 @@ const validate = (
         return next();
     }
 }
-
 
 export default validate;
 
