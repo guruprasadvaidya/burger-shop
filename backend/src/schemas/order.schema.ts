@@ -54,4 +54,19 @@ export const placeOrderSchema = z.object({
   }
 });
 
+//Purpose: Validate pagination inputs and give TypeScript the correct query type.
+//Query schema → controls which page of orders to fetch.
+export const ordersQuerySchema = z.object({
+    page: z.coerce.number().int().positive().default(1),
+    limit: z.coerce.number().int().positive().max(50).default(10)
+});
+
+// Validates the ID of one specific order.
+//Params schema → identifies which individual order to fetch.
+export const orderIdParamSchema = z.object({
+    id: z.coerce.number().int().positive().max(2147483647)
+});
+
+export type OrdersQuery = z.infer<typeof ordersQuerySchema>;
+
 export type PlaceOrderData = z.infer<typeof placeOrderSchema>;

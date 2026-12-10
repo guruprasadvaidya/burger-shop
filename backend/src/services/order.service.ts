@@ -2,6 +2,7 @@ import { prisma } from "../config/prisma.js";
 import ApiError from "../utils/ApiError.js";
 import { calculateTotals } from "../utils/cart.utils.js";
 import type { PlaceOrderData } from "../schemas/order.schema.js";
+import type { OrdersQuery } from "../schemas/order.schema.js";
 
 //1. This block finds the customer's cart and protects it while we process their order.
 export const placeOrder = async (userId: number, data: PlaceOrderData) => {
@@ -214,4 +215,153 @@ export const placeOrder = async (userId: number, data: PlaceOrderData) => {
   });
 };
 
-//
+
+// listOrders(), Fetch the logged-in customer's orders.
+//The customer needs a My Orders page showing their order history.
+
+export const listOrders = async (userId: number, query: OrdersQuery) => {
+
+const orders = await prisma.orders.findMany({
+    where: {
+        user_id: userId //Only this customer's orders.
+    },
+    orderBy: {
+        created_at: "desc" //Newest orders first.
+    },
+    
+    skip: (query.page - 1) * query.limit,  //Skip orders from previous pages.
+    take: query.limit,  //Fetch only the requested number.
+   include:{
+     _count: {
+    select: {
+        order_items: true
+    }
+}
+   }
+});
+
+// pagination stuff
+const totalItems = await prisma.orders.count({
+    where: {
+        user_id: userId
+    }
+});
+
+const totalPages = Math.ceil(totalItems / query.limit);
+return {
+    items: orders,
+    pagination: {
+        currentPage: query.page,
+        limit: query.limit,
+        totalItems,
+        totalPages
+    }
+};
+};
+
+// getOrder() When a customer clicks an order in My Orders, this service fetches its complete details.
+export const getOrder = async (userId: number, orderId: number) => {
+
+const order = await prisma.orders.findFirst({
+    where: {
+        id: orderId,
+        user_id: userId
+    },
+    include: {
+        order_items: true,
+        order_status_history: {
+            orderBy: {
+                changed_at: "asc"
+            }
+        }
+    }
+});
+
+if (!order) {
+    throw new ApiError(404, "Order not found");
+}
+
+return order;
+
+};
+
+// cancel order
+
+export const  cancelOrder = async (userId: number, orderId: number) => {
+  //Cancellation requires two transactional database operations, either both pass together, else one fail, both are rolled:
+  //1. Update the order status to CANCELLED 2. insert a CANCELLED record into status history record
+return await prisma.$transaction(async (tx) => {
+
+  // Check whether the order belongs to the customer and is cancellable 
+  // Updates only if all three conditions match.
+  const result = await tx.orders.updateMany({
+    where: {
+        id: orderId,
+        user_id: userId,
+        status: "PLACED"
+    },
+    data: {
+      //decides what changes to make.
+        status: "CANCELLED"
+    }
+});
+
+// out of above 3 conditions , If even one condition fails, result.count becomes 0.
+if (result.count === 0) {
+    const order = await tx.orders.findFirst({
+        where: {
+            id: orderId,
+            user_id: userId
+        },
+        select: {
+            id: true
+        }
+    });
+
+    // Order doesn't exist or belongs to someone else → 404
+    if (!order) {
+        throw new ApiError(404, "Order not found");
+    }
+
+    //Order exists but status isn't PLACED → 400
+    throw new ApiError(400, "Only placed orders can be cancelled");
+}
+
+//Changing the order's current status isn't enough. We also need a permanent record of that change.
+await tx.order_status_history.create({
+    data: {
+        order_id: orderId,
+        status: "CANCELLED",
+        changed_by: userId
+    }
+});
+
+// Return the updated order
+// After cancellation, the frontend should receive the updated order, including:
+// New status: CANCELLED , order items, complete status history
+const updatedOrder = await tx.orders.findUnique({
+    where: {
+        id: orderId
+    },
+    include: {
+        order_items: true,
+        order_status_history: {
+            orderBy: {
+                changed_at: "asc"
+            }
+        }
+    }
+});
+
+if (!updatedOrder) {
+    throw new ApiError(404, "Order not found");
+}
+
+return updatedOrder;
+
+
+});
+
+
+
+}
