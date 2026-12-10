@@ -1,0 +1,217 @@
+import { prisma } from "../config/prisma.js";
+import ApiError from "../utils/ApiError.js";
+import { calculateTotals } from "../utils/cart.utils.js";
+import type { PlaceOrderData } from "../schemas/order.schema.js";
+
+//1. This block finds the customer's cart and protects it while we process their order.
+export const placeOrder = async (userId: number, data: PlaceOrderData) => {
+  return await prisma.$transaction(async (tx) => {
+    //1. Finds the customer's cart.
+    console.log("Checkout data:", data);
+    const cart = await tx.carts.findUnique({
+      where: { user_id: userId },
+    });
+
+    if (!cart) {
+      throw new ApiError(400, "Cart is empty");
+    }
+
+    //It tells PostgreSQL: "I'm processing this cart for checkout. Don't let another transaction modify this cart until I'm finished."
+    await tx.$queryRaw`
+      SELECT id FROM carts
+      WHERE id = ${cart.id}
+      FOR UPDATE
+    `;
+
+    // 2. Fetch all products currently in the customer's cart, along with their latest database details.
+    const cartItems = await tx.cart_items.findMany({
+      where: { cart_id: cart.id },
+      include: {
+        menu_items: {
+          select: {
+            id: true,
+            name: true,
+            price: true,
+            is_available: true,
+          },
+        },
+      },
+    });
+
+    if (cartItems.length === 0) {
+      throw new ApiError(400, "Your cart is empty");
+    }
+
+    // 3. Check item availability
+
+    //Loops through every cart item.
+    for (const item of cartItems) {
+      //checks the latest availability from the database.
+      if (!item.menu_items.is_available) {
+        throw new ApiError(
+          400,
+          `${item.menu_items.name} is currently unavailable`,
+        );
+      }
+    }
+
+    // 4. calulate order subtotal n total
+    //Calculate the actual bill using current database prices and enforce the minimum order value of ₹100.
+    const subtotalPaise = cartItems.reduce((sum, item) => {
+      const pricePaise = item.menu_items.price
+        .mul(100) //Converts the Prisma Decimal price from rupees to paise.
+        .toNumber();
+
+      return sum + pricePaise * item.quantity;
+    }, 0);
+
+    const totals = calculateTotals(subtotalPaise);
+
+    if (totals.subtotalPaise < 10000) {
+      throw new ApiError(400, "Minimum order value is ₹100");
+    }
+
+    // 5. delivery address
+
+    let addressSnapshot;
+
+    // Customer selects a saved address
+    if (data.addressId !== undefined) {
+      const address = await tx.addresses.findFirst({
+        where: {
+          id: data.addressId,
+          user_id: userId,
+        },
+      });
+
+      if (!address) {
+        throw new ApiError(404, "Address not found");
+      }
+
+      addressSnapshot = {
+        fullName: address.full_name,
+        phone: address.phone,
+        line1: address.line1,
+      landmark: address.landmark ?? null,
+        city: address.city,
+        pincode: address.pincode,
+      };
+    }
+
+    //Customer enters a new address
+    // Takes these address details from data -> Copies them into addressSnapshot -> Prepares the address to be saved with the order.
+    else {
+      addressSnapshot = {
+        //! is TypeScript's non-null assertion operator. it says ro JS "Trust me, this value is present here."
+        fullName: data.fullName!,
+        phone: data.phone!,
+        line1: data.line1!,
+       landmark: data.landmark ?? null, 
+        city: data.city!,
+        pincode: data.pincode!,
+      };
+    }
+
+    // GENERATE A UNIQUE , SEQUENTIAL ORDER NUMBER FOR EVERY ORDER
+
+    //Generate today's date in Indian Standard Time.
+    const date = new Date()
+      .toLocaleDateString("en-CA", { timeZone: "Asia/Kolkata" })
+      .replaceAll("-", "");
+
+    //Create the order prefix, e.g. BRG-20261209-.
+    const orderPrefix = `BRG-${date}-`;
+
+    // Prevent two concurrent transactions from generating the same daily sequence.
+   await tx.$queryRaw`
+  SELECT 1::int AS locked
+  FROM (
+    SELECT pg_advisory_xact_lock(hashtext(${orderPrefix})::bigint)
+  ) AS lock_result
+`;
+
+    // Find the highest order sequence generated for today.
+    const sequenceRows = await tx.$queryRaw<{ sequence: number }[]>`
+  SELECT COALESCE(
+    MAX(SUBSTRING(order_number FROM ${orderPrefix.length + 1})::INTEGER),
+    0
+  )::INTEGER AS sequence
+  FROM orders
+  WHERE order_number ~ ('^' || ${orderPrefix})
+`;
+// console.log("Order prefix:", orderPrefix);
+// console.log("Sequence rows:", sequenceRows);
+// console.log("Next sequence:", sequenceRows[0].sequence + 1);
+
+    //Increment it by one.
+    const nextSequence = sequenceRows[0].sequence + 1;
+
+    //Generate the final order number.
+    const orderNumber = `${orderPrefix}${String(nextSequence).padStart(4, "0")}`;
+
+    // 6. create order order items and status history
+
+    //Creates the main order record containing customer ID, address snapshot, bill, payment method and status.
+    const order = await tx.orders.create({
+      data: {
+        order_number: orderNumber,
+        user_id: userId,
+        address_snapshot: addressSnapshot,
+        subtotal: (subtotalPaise / 100).toFixed(2),
+        delivery_fee: (totals.deliveryFeePaise / 100).toFixed(2),
+        tax: (totals.taxPaise / 100).toFixed(2),
+        total: (totals.totalPaise / 100).toFixed(2),
+        payment_method: data.paymentMethod,
+        status: "PLACED",
+        note: data.note,
+      },
+    });
+
+    //Creates a separate database record for each purchased item.
+    // we preserve the purchase-time details, if the prices or names changes in future but must show what was it in past originally
+    await tx.order_items.createMany({
+      data: cartItems.map((item) => ({
+        order_id: order.id,
+        menu_item_id: item.menu_items.id,
+        name_snapshot: item.menu_items.name,
+        price_snapshot: item.menu_items.price,
+        quantity: item.quantity,
+        line_total: item.menu_items.price.mul(item.quantity),
+      })),
+    });
+
+    // Records the initial status PLACED and who placed the order.
+    // This gives us a history when the order status changes later.
+    await tx.order_status_history.create({
+      data: {
+        order_id: order.id,
+        status: "PLACED",
+        changed_by: userId,
+      },
+    });
+
+    // 7. Clear cart and return the order
+    //Once the order is successfully created, we need to:
+    // 1.Remove the purchased items from the customer's cart
+    //2. Return the newly created order with its items and status history.
+
+    //We keep the cart itself. We only empty it.
+    await tx.cart_items.deleteMany({
+      where: {
+        cart_id: cart.id,
+      },
+    });
+
+    return await tx.orders.findUnique({
+      where: {
+        id: order.id,
+      },
+      include: {
+        order_items: true,
+        order_status_history: true,
+      },
+    });
+  });
+};
+
+//

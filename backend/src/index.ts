@@ -11,6 +11,8 @@ import errorMiddleware  from "./middlewares/error.middleware.js"
 import authRouter from "./routes/auth.routes.js"
 import addressRouter from "./routes/address.routes.js";
 import cartRouter from "./routes/cart.routes.js";
+import orderRouter from "./routes/order.routes.js";
+
 
 //Creates our Express application.
 const app = express();
@@ -34,6 +36,9 @@ app.use("/api/addresses", addressRouter);
 
 // routes for cart
 app.use("/api/cart", cartRouter); // base URL for all cart endpoints
+
+// order router
+app.use("/api/orders",orderRouter);
 
 //  root route
 app.get("/", (req, res) => {
