@@ -8,9 +8,23 @@ We can import multiple schemas from the same file without confusion.
 
 export const menuItemSchema = z.object ({
    name:z.string().min(3),
-   price:z.number().positive(),
-   categoryId:z.number().int().positive()
+    description: z.string().nullable(),
+   price:z
+   .number().positive()  .max(99999999.99)
+    .refine(
+      (value) => Number(value.toFixed(2)) === value,
+      "Price can have a maximum of 2 decimal places"
+    ),
+
+   categoryId:z.number().int().positive(),
+   imageUrl: z.string().url().nullable(),
+    isVeg: z.boolean(),
 }) 
+
+//toggle
+export const menuItemAvailabilitySchema = z.object({
+  isAvailable: z.boolean(),
+});
 
  export const menuItemIdParamSchema = z.object({
     // z.coerce.number() converts the input into a number before validating it.
@@ -37,3 +51,4 @@ export const menuItemSchema = z.object ({
  
  //We want TypeScript to automatically understand the type of data this schema produces.
 export type MenuItemsQuery = z.infer<typeof menuItemsQuerySchema>;
+export type MenuItemData = z.infer<typeof menuItemSchema>;

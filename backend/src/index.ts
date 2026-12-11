@@ -13,6 +13,7 @@ import addressRouter from "./routes/address.routes.js";
 import cartRouter from "./routes/cart.routes.js";
 import orderRouter from "./routes/order.routes.js";
 import adminOrderRouter from "./routes/admin-order.routes.js";
+import adminMenuRoutes from "./routes/admin-menu.routes.js";
 
 //Creates our Express application.
 const app = express();
@@ -41,7 +42,10 @@ app.use("/api/cart", cartRouter); // base URL for all cart endpoints
 app.use("/api/orders",orderRouter);
 
 // route for admins Order
-app.use("/api/admin", adminOrderRouter )
+app.use("/api/admin", adminOrderRouter)
+
+// routes for Admin Menu Management
+app.use("/api/admin", adminMenuRoutes)
 
 //  root route
 app.get("/", (req, res) => {
