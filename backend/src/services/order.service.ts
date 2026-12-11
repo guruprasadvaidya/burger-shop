@@ -131,6 +131,7 @@ export const placeOrder = async (userId: number, data: PlaceOrderData) => {
   ) AS lock_result
 `;
 
+
     // Find the highest order sequence generated for today.
     const sequenceRows = await tx.$queryRaw<{ sequence: number }[]>`
   SELECT COALESCE(
@@ -140,6 +141,7 @@ export const placeOrder = async (userId: number, data: PlaceOrderData) => {
   FROM orders
   WHERE order_number ~ ('^' || ${orderPrefix})
 `;
+
 // console.log("Order prefix:", orderPrefix);
 // console.log("Sequence rows:", sequenceRows);
 // console.log("Next sequence:", sequenceRows[0].sequence + 1);
@@ -149,6 +151,8 @@ export const placeOrder = async (userId: number, data: PlaceOrderData) => {
 
     //Generate the final order number.
     const orderNumber = `${orderPrefix}${String(nextSequence).padStart(4, "0")}`;
+
+    
 
     // 6. create order order items and status history
 
@@ -188,8 +192,10 @@ export const placeOrder = async (userId: number, data: PlaceOrderData) => {
         order_id: order.id,
         status: "PLACED",
         changed_by: userId,
+        
       },
     });
+
 
     // 7. Clear cart and return the order
     //Once the order is successfully created, we need to:
