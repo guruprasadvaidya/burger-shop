@@ -67,6 +67,38 @@ export const orderIdParamSchema = z.object({
     id: z.coerce.number().int().positive().max(2147483647)
 });
 
+// Admin orders query schema
+
+const orderStatusSchema = z.enum([
+  "PLACED",
+  "PREPARING",
+  "OUT_FOR_DELIVERY",
+  "DELIVERED",
+  "CANCELLED",
+]);
+
+export const updateOrderStatusSchema = z.object({
+  status: orderStatusSchema,
+});
+
+export const adminOrdersQuerySchema = z.object({
+  status: z
+    .string()
+    .optional()
+    .transform((value) => value?.split(","))
+    .pipe(z.array(orderStatusSchema).optional()),
+
+  date: z
+    .string()
+    .regex(/^\d{4}-\d{2}-\d{2}$/)
+    .optional(),
+
+  page: z.coerce.number().int().positive().default(1),
+  limit: z.coerce.number().int().positive().max(50).default(10),
+});
+
+export type AdminOrdersQuery = z.infer<typeof adminOrdersQuerySchema>;
+
 export type OrdersQuery = z.infer<typeof ordersQuerySchema>;
 
 export type PlaceOrderData = z.infer<typeof placeOrderSchema>;
