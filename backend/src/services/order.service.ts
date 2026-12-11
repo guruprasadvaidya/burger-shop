@@ -1,14 +1,14 @@
 import { prisma } from "../config/prisma.js";
 import ApiError from "../utils/ApiError.js";
 import { calculateTotals } from "../utils/cart.utils.js";
-import type { PlaceOrderData } from "../schemas/order.schema.js";
-import type { OrdersQuery } from "../schemas/order.schema.js";
+import type { PlaceOrderData, AdminOrdersQuery, OrdersQuery } from "../schemas/order.schema.js";
+import { assertTransition } from "../utils/order-status.utils.js";
 
 //1. This block finds the customer's cart and protects it while we process their order.
 export const placeOrder = async (userId: number, data: PlaceOrderData) => {
   return await prisma.$transaction(async (tx) => {
     //1. Finds the customer's cart.
-    console.log("Checkout data:", data);
+   
     const cart = await tx.carts.findUnique({
       where: { user_id: userId },
     });
@@ -361,7 +361,160 @@ return updatedOrder;
 
 
 });
-
-
-
 }
+
+
+// listAdminOrders()
+//fetches every customer's orders for ADMIN, applies optional filters, sorts newest first, and paginates
+// FLOW :Receive filters → Build database conditions → Fetch matching orders → Count all matching orders → Return orders with pagination details.
+// listAdminOrders() only fetches and displays order data. It does not modify orders or their statuses.
+export const listAdminOrders = async (query: AdminOrdersQuery) => {
+  //  //Purpose: Decide WHAT orders to find, EX:PLACED, with date to
+  const where = {
+    ...(query.status && {
+      status: { in: query.status },
+    }),
+    ...(query.date && {
+      created_at: {
+        gte: new Date(`${query.date}T00:00:00+05:30`),
+        lt: new Date(
+          new Date(`${query.date}T00:00:00+05:30`).getTime() +
+            24 * 60 * 60 * 1000
+        ),
+      },
+    }),
+  };
+
+  const [orders, totalItems] = await prisma.$transaction([
+    prisma.orders.findMany({
+    // The database returns orders matching your filters.(Get order and customer details)
+      where,
+      orderBy: { created_at: "desc" },
+
+      //Control how many orders appear on one page
+      skip: (query.page - 1) * query.limit,
+      take: query.limit,
+      include: {
+        users: {
+          select: {
+            name: true,
+            phone: true,
+          },
+        },
+         order_items: {
+    select: {
+      //We use snapshots because historical orders must not change when the shop updates its menu later.
+      name_snapshot: true,
+      quantity: true,
+      price_snapshot: true,
+      line_total: true,
+    },
+  },
+      },
+    }),
+    prisma.orders.count({ where }),
+  ]);
+
+  //Return data to admin dashboard
+  return {
+    items: orders,
+    pagination: {
+      currentPage: query.page,
+      limit: query.limit,
+      totalItems,
+      totalPages: Math.ceil(totalItems / query.limit),
+    },
+  };
+};
+
+//getAdminOrder()
+//etches one complete order, including customer details, items, and status history. if missing order -> 404
+
+export const getAdminOrder = async (orderId: number) => {
+  const order = await prisma.orders.findUnique({
+    where: { id: orderId },
+    include: {
+      users: {
+        select: {
+          name: true,
+          email: true,
+          phone: true,
+        },
+      },
+      order_items: true,
+      order_status_history: {
+        orderBy: { changed_at: "asc" },
+        include: {
+          users: {
+            select: { name: true },
+          },
+        },
+      },
+    },
+  });
+
+  if (!order) {
+    throw new ApiError(404, "Order not found");
+  }
+
+  return order;
+};
+
+//UpdateAdminOrderStatus():
+//The order update and history record happen in the same transaction. If either fails, neither is saved.
+
+export const updateAdminOrderStatus = async (
+  adminId: number,
+  orderId: number,
+  nextStatus: string
+) => {
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.orders.findUnique({
+      where: { id: orderId },
+    });
+
+    if (!order) {
+      throw new ApiError(404, "Order not found");
+    }
+
+    //Validate the transition
+    //We don't allow the shop owner to skip steps or reopen completed orders.
+    assertTransition(order.status, nextStatus);
+
+    //Updates the order's status.
+    const updated = await tx.orders.updateMany({
+      where: {
+        id: orderId,
+        status: order.status,  // avoid overwrite the status
+      },
+      data: {
+        status: nextStatus,
+        updated_at: new Date(),
+      },
+    });
+
+    //Check whether the update succeeded
+    if (updated.count === 0) {
+      throw new ApiError(400, "Order status changed. Please try again.");
+    }
+
+    //Save status history
+    await tx.order_status_history.create({
+      data: {
+        order_id: orderId,
+        status: nextStatus,
+        changed_by: adminId,
+      },
+    });
+
+    return tx.orders.findUnique({
+      where: { id: orderId },
+      include: {
+        order_items: true,
+        order_status_history: {
+          orderBy: { changed_at: "asc" },
+        },
+      },
+    });
+  });
+};
