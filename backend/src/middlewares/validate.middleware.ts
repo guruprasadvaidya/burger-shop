@@ -22,10 +22,11 @@ const validate = (
 // safeParse() is synchronous(It doesn't wait for a database or network request,It validates the data immediately.) already so we are not using async/await here
     if (!result.success) 
     { 
-       
+
         return next(new ApiError(400,"invalid request data",))
         
     }
+    
         res.locals.validateData = result.data;
         return next();
     }
