@@ -63,7 +63,8 @@ CREATE TABLE addresses (
     landmark TEXT,
     city VARCHAR(100) NOT NULL,
     pincode VARCHAR(10) NOT NULL,
-    is_default BOOLEAN NOT NULL DEFAULT FALSE
+    is_default BOOLEAN NOT NULL DEFAULT FALSE,
+    created_at TIMESTAMPTZ NOT NULL DEFAULT CURRENT_TIMESTAMP
 );
 
 
