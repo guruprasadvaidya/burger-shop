@@ -19,7 +19,12 @@ import adminMenuRoutes from "./routes/admin-menu.routes.js";
 const app = express();
 
 // Global middlewares
-app.use(cors());
+app.use(cors(
+  {
+     origin: process.env.FRONTEND_URL,
+    credentials: true,
+  }
+));
 app.use(express.json());
 app.use(cookieParser());
 

@@ -131,20 +131,27 @@ export const placeOrder = async (userId: number, data: PlaceOrderData) => {
   ) AS lock_result
 `;
 
+// const dbInfo = await tx.$queryRaw`
+//   SELECT
+//     current_database() AS database,
+//     current_schema() AS schema,
+//     current_setting('search_path') AS search_path
+// `;
+
+// console.log("Transaction DB:", dbInfo);
 
     // Find the highest order sequence generated for today.
-    const sequenceRows = await tx.$queryRaw<{ sequence: number }[]>`
+ // Find the highest order sequence generated for today.
+const sequenceRows = await tx.$queryRaw<{ sequence: number }[]>`
   SELECT COALESCE(
-    MAX(SUBSTRING(order_number FROM ${orderPrefix.length + 1})::INTEGER),
+    MAX(SPLIT_PART(order_number, '-', 3)::INTEGER),
     0
   )::INTEGER AS sequence
   FROM orders
   WHERE order_number ~ ('^' || ${orderPrefix})
 `;
 
-// console.log("Order prefix:", orderPrefix);
-// console.log("Sequence rows:", sequenceRows);
-// console.log("Next sequence:", sequenceRows[0].sequence + 1);
+
 
     //Increment it by one.
     const nextSequence = sequenceRows[0].sequence + 1;
@@ -152,7 +159,7 @@ export const placeOrder = async (userId: number, data: PlaceOrderData) => {
     //Generate the final order number.
     const orderNumber = `${orderPrefix}${String(nextSequence).padStart(4, "0")}`;
 
-    
+
 
     // 6. create order order items and status history
 
