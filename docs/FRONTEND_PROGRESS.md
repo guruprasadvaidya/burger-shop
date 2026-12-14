@@ -57,6 +57,11 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-08 — Admin menu management  (2026-12-14)
+- **Files:** `src/app/admin/menu/page.tsx` (table, availability switch, add/edit form, delete with soft/hard feedback).
+- **Status: Tested.** `tsc` and lint passed; page → 200. API through the proxy (local DB): create → 201; full PUT → 200; PUT with missing keys → 400; availability toggle → 200; deleting a never-ordered item → hard delete (`data: null`); deleting French Fries (in past orders) → soft delete (`is_available=false`), then restored. Browser check by the user is pending.
+- **How to explain it:** "Edit uses PUT, which is a full replacement, so the form always sends every field, with empty optional fields sent as null. The availability switch uses PATCH, which changes one field. Delete is decided by the server: an item that appears in past orders is only marked unavailable, so order history and reports stay intact. The UI reads whether `data` is null to tell the admin which of the two happened."
+
 ### F-07 — Admin orders dashboard + admin order detail  (2026-12-14)
 - **Files:** `src/lib/orderStatus.ts` (`NEXT_STATUSES` mirrors the backend transition map), `src/app/admin/orders/page.tsx` (Active/Completed/All tabs, status + date filters, 15 s polling, pagination), `src/app/admin/orders/[id]/page.tsx` (customer info, history with "by", next-step buttons).
 - **Status: Tested.** `tsc` and lint passed; pages → 200. API through the proxy: today's active list (comma-separated statuses + IST date) → 3 orders; completed → 5; PLACED → DELIVERED jump → 400 `Invalid order status transition`; detail shows customer email and history attribution ("by Admin"). Browser check by the user is pending.
