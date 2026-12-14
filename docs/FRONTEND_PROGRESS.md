@@ -57,6 +57,11 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-06 — My Orders + Order detail (timeline, cancel, 15 s polling)  (2026-12-14)
+- **Files:** `src/app/orders/page.tsx`, `src/app/orders/[id]/page.tsx`, `src/hooks/usePolling.ts`, `src/components/StatusBadge.tsx`, `StatusTimeline.tsx`, `OrderItemsTable.tsx`.
+- **Status: Tested.** `tsc` and lint passed; pages → 200. API through the proxy: another customer opening A's order → 404; cancel PLACED → 200 with history PLACED>CANCELLED; cancel again → 400; **race:** admin moves to PREPARING, then customer cancel → 400 `Only placed orders can be cancelled`, and the customer sees PREPARING. **Verified** by the user in the browser, including an admin status change (Thunder Client) appearing on the customer page within 15 s without a reload. Production builds pass locally: backend `npm run build` and frontend `next build` (11 routes).
+- **How to explain it:** "Live status uses polling every 15 seconds: simple, works through the proxy, and needs no backend change. The trade-off is up to 15 s of delay. The timer is cleared on unmount, paused while the tab is hidden, and stopped once the order is Delivered or Cancelled. If a cancel loses a race with the admin, the backend's conditional update rejects it, and we show the message and re-fetch the real status. Order items display snapshots, so old orders never change when menu prices do."
+
 ### F-05 — Checkout + Order success  (2026-12-14)
 - **Files:** `src/app/checkout/page.tsx`, `src/app/orders/[id]/success/page.tsx`.
 - **Status: Tested.** `tsc` and lint passed; both pages → 200. API flow through the proxy: `POST /addresses` → id 6, auto-default (the user's first address). **Concurrency test:** two simultaneous `POST /orders` for the same cart → A `201 BRG-20261214-0002`, B `400 "Your cart is empty"`, and the cart is empty afterwards. This proves the backend's `FOR UPDATE` cart lock prevents duplicate orders. Browser check by the user is pending.
