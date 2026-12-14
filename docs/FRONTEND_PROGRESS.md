@@ -57,6 +57,11 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-07 — Admin orders dashboard + admin order detail  (2026-12-14)
+- **Files:** `src/lib/orderStatus.ts` (`NEXT_STATUSES` mirrors the backend transition map), `src/app/admin/orders/page.tsx` (Active/Completed/All tabs, status + date filters, 15 s polling, pagination), `src/app/admin/orders/[id]/page.tsx` (customer info, history with "by", next-step buttons).
+- **Status: Tested.** `tsc` and lint passed; pages → 200. API through the proxy: today's active list (comma-separated statuses + IST date) → 3 orders; completed → 5; PLACED → DELIVERED jump → 400 `Invalid order status transition`; detail shows customer email and history attribution ("by Admin"). Browser check by the user is pending.
+- **How to explain it:** "The admin only sees buttons for valid next statuses, mirrored from the backend's transition map, so mistakes are impossible in the UI. The server still runs `assertTransition` and the optimistic-concurrency check, so a hand-crafted PATCH or a race with a customer cancel is rejected with a clear 400. After every action we re-fetch the full order instead of trusting local state. The list polls every 15 s, so new orders appear on their own."
+
 ### F-06 — My Orders + Order detail (timeline, cancel, 15 s polling)  (2026-12-14)
 - **Files:** `src/app/orders/page.tsx`, `src/app/orders/[id]/page.tsx`, `src/hooks/usePolling.ts`, `src/components/StatusBadge.tsx`, `StatusTimeline.tsx`, `OrderItemsTable.tsx`.
 - **Status: Tested.** `tsc` and lint passed; pages → 200. API through the proxy: another customer opening A's order → 404; cancel PLACED → 200 with history PLACED>CANCELLED; cancel again → 400; **race:** admin moves to PREPARING, then customer cancel → 400 `Only placed orders can be cancelled`, and the customer sees PREPARING. **Verified** by the user in the browser, including an admin status change (Thunder Client) appearing on the customer page within 15 s without a reload. Production builds pass locally: backend `npm run build` and frontend `next build` (11 routes).
