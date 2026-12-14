@@ -57,6 +57,13 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-03 — Home, Menu, Item detail  (2026-12-14)
+- **Files:** `src/app/page.tsx` (hero + featured), `src/app/menu/page.tsx` (category tabs, debounced search, pagination), `src/app/menu/[id]/page.tsx` (quantity 1–10), `src/components/AddToCartButton.tsx`, `MenuItemCard.tsx`, `FoodImage.tsx`.
+- **Status: Tested.** `tsc` and lint passed; `/`, `/menu`, `/menu/1`, `/menu/9999` → 200; through the proxy, featured returns 4 items and `category=Sides&search=fries` returns French Fries and Peri Peri Fries. Browser check by the user is pending.
+- **How to explain it:** "Each menu response is tagged with the query it belongs to, and the effect cleanup marks older requests stale, so a slow old response can never overwrite newer results (a race condition). Search is debounced by 300 ms to cut requests. Add-to-cart rules live in one component: guests are sent to login with a safe `next` path, admins don't see the button, and sold-out items are disabled. The server's error message (e.g. the max-10 rule) is shown as-is."
+
+(F-02 was browser-verified by the user: signup, login, logout and field errors all work.)
+
 ### F-02 — Login and Signup pages  (2026-12-14)
 - **Files:** `src/lib/validation.ts`, `src/components/ui.tsx` (`Field`, `Button`, `ErrorBox`, `Spinner`), `src/app/login/page.tsx`, `src/app/signup/page.tsx`.
 - **Status: Tested.** `tsc` and lint passed; `/login` and `/signup` → 200 with the form rendered. Browser check by the user is pending.
