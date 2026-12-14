@@ -98,7 +98,7 @@ function AdminOrdersContent() {
       ) : (
         <>
           <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
-            <table className="w-full min-w-[640px] text-left text-sm">
+            <table className="w-full min-w-160 text-left text-sm">
               <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500">
                 <tr>
                   <th className="px-4 py-3">Order no.</th>
