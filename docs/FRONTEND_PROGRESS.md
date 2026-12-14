@@ -1,0 +1,88 @@
+# Frontend Progress Log
+
+> Read this at the start of every session, after `CLAUDE.md`. Update it after every task.
+> Status words: **Implemented** (written) · **Tested** (a named check passed) · **Verified** (seen working end-to-end, including a failure path).
+
+---
+
+## Current status
+
+- **Goal for 2026-12-14:** frontend complete and **deployed live before end of day**.
+- **Mode:** SHIP-AND-UNDERSTAND. Claude writes the code; the user must be able to explain every step (see CLAUDE.md §2).
+- **Backend:** complete; B-1 fix (`GET /api/orders`) **verified**. Not committed yet.
+- **Frontend:** Next.js 16.5.1 starter, untracked in git.
+- **Next step:** F-00 (commits + branch, needs user OK) → F-01 foundation.
+
+---
+
+## Build plan for today
+
+Each step: build → explain → check questions → test → log → commit (on a feature branch).
+
+| # | Step | PRD | Status |
+|---|---|---|---|
+| F-00 | Git: commit docs + B-1 fix; create the `feature/frontend` branch; commit the Next starter | §14 Git | Pending |
+| F-01 | Foundation: `next.config.ts` rewrites, `lib/api.ts`, API types, `AuthContext`, `CartContext`, layout + navbar | §5, §7.13 | Pending |
+| F-02 | Login + Signup pages, client validation, role-based redirect | §7.2, §7.3 | Pending |
+| F-03 | Home (featured) + Menu (tabs, search, Sold Out) + Item detail | §7.1, §7.4, §7.5 | Pending |
+| F-04 | Cart page (stepper, remove, clear, totals, min-order hint) | §7.6 | Pending |
+| F-05 | Checkout (saved or new address, save checkbox, note, COD) + Success page | §7.7, §7.8 | Pending |
+| F-06 | My Orders + Order detail (timeline, cancel, 15 s polling) | §7.9, §7.10 | Pending |
+| F-07 | Admin orders dashboard (Active/Completed tabs, filters, next-status action) | §7.11 | Pending |
+| F-08 | Admin menu management (table, add/edit, availability, delete) | §7.12 | Pending |
+| F-09 | Guards, 403 page, loading/error/empty states, responsive pass | §7.13 | Pending |
+| F-10 | Submission hygiene: remove console.logs (B-7), README, `.env.example`, lint | §11, §16 | Pending |
+| F-11 | Deploy: GitHub → hosted Postgres → Render backend → Vercel frontend; verify the full flow live | §15 | Pending |
+
+---
+
+## Decisions
+
+Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
+
+| # | Decision | Choice |
+|---|---|---|
+| D-1 | Missing `GET /orders` | Minimal backend fix (done) |
+| D-2 | API access | Next.js rewrites `/api/*` → backend (same-origin cookie) |
+| D-3 | Data fetching | Typed `fetch` wrapper `lib/api.ts` + hooks |
+| D-4 | Forms | Hand-written validation mirroring backend rules (password ≥ 8, phone 10 digits, pincode 6 digits) |
+| D-5 | Auth state | `AuthContext` from `GET /auth/me` |
+| D-6 | Cart count | `CartContext`, re-fetched after mutations |
+| D-7 | Rendering | Client components for data pages |
+| D-8 | Route protection | Client guards (UX); the server enforces access |
+| D-9 | Live status | 15 s polling |
+| — | PRD location | `docs/PRD.md` (done) |
+
+---
+
+## Task log
+
+### B-1 — Add `GET /api/orders` (backend integration fix)  (2026-12-14)
+- **Goal:** Let the My Orders page (PRD §7.9) list a customer's own orders with pagination.
+- **Decision & why:** The service `listOrders` and `ordersQuerySchema` already existed but were never connected. We reused them and added only a controller and a route, which keeps the change as small and low-risk as possible.
+- **Approved by user:** yes (2026-12-14).
+- **Files:** `backend/src/controllers/order.controller.ts` (new `listOrders`), `backend/src/routes/order.routes.ts` (`GET /` with `validate(ordersQuerySchema, "query")`).
+- **Status:** **Verified** (2026-12-14) against local Postgres, with two test customers: empty list → 200; after an order → 1 item with `_count.order_items: 2`; customer B sees nothing (isolation); `limit=100` → 400; an out-of-range page → empty. The first attempt failed because Postgres was stopped (`ECONNREFUSED` → 500).
+- **Side finding:** money arrives as `"99"`, not `"99.00"`, so the frontend needs a shared price formatter.
+- **Test data left in the local DB:** users `b1-test-a-*@example.com` / `b1-test-b-*@example.com`, order `BRG-20261214-0001`.
+- **Debugging lesson:** A 401 on `GET /api/orders` without a cookie proves nothing about the new route, because `router.use(authenticate)` returns 401 for *any* path under `/api/orders`. A meaningful test needs a logged-in customer: expect 200 with `{ items, pagination }`, and expect 400 for `limit=100`.
+- **How to explain it:** "The query logic already existed in the service layer, but no URL pointed to it. I added a thin controller that reads the authenticated user's id from `res.locals.user` and the validated page and limit from `res.locals.validateData`, then registered `GET /` behind the existing customer-only middleware. Ownership is enforced in the query itself (`where: { user_id }`), so a customer can never list someone else's orders."
+- **Pending:** runtime test → commit as `fix(orders): expose customer order list endpoint`.
+
+---
+
+## Backend integration findings
+
+| Date | Endpoint | Finding | Action | Approved? |
+|---|---|---|---|---|
+| 2026-12-14 | `GET /api/orders` | No route; `listOrders` service unused | Added controller + route | Yes |
+
+---
+
+## Learning log
+
+Concepts the user has shown they understand (not just been told about).
+
+| Date | Concept | Evidence |
+|---|---|---|
+| 2026-12-14 | 404 vs 403 for ownership failures | Gave the "resource doesn't exist" reading; taught the enumeration / information-hiding reason |
