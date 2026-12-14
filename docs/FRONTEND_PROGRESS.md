@@ -57,6 +57,13 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-05 — Checkout + Order success  (2026-12-14)
+- **Files:** `src/app/checkout/page.tsx`, `src/app/orders/[id]/success/page.tsx`.
+- **Status: Tested.** `tsc` and lint passed; both pages → 200. API flow through the proxy: `POST /addresses` → id 6, auto-default (the user's first address). **Concurrency test:** two simultaneous `POST /orders` for the same cart → A `201 BRG-20261214-0002`, B `400 "Your cart is empty"`, and the cart is empty afterwards. This proves the backend's `FOR UPDATE` cart lock prevents duplicate orders. Browser check by the user is pending.
+- **Debugging lesson:** the first concurrency attempt returned 401 twice because PowerShell 5.1 silently drops a hand-set `Cookie` header. The test was broken, not the app. Always validate the test before trusting its result.
+- **How to explain it:** "Checkout never sends prices. It sends only an address choice, a note and COD; the server re-reads the cart and recalculates everything in one transaction. A double-click is blocked twice: the button disables, and the backend row-locks the cart, so the second request finds it empty. 'Save this address' takes two calls, so I keep the created address id and reuse it on retry, which avoids duplicate addresses after a partial failure."
+- **Deployment TODO:** change the seeded admin password (`Admin@123` was guessable in 2 tries) on the live database.
+
 ### F-04 — Cart page + route guard  (2026-12-14)
 - **Files:** `src/app/cart/page.tsx`, `src/context/CartContext.tsx` (+ `updateQuantity`, `removeItem`, `clearCart`), `src/hooks/useRequireRole.ts`, `src/components/Guard.tsx` (403 view), `src/components/PriceSummary.tsx`.
 - **Status: Tested.** `tsc` and lint passed; `/cart` → 200; every cart API the page uses was exercised through the proxy (see the api-contract log). Browser check by the user is pending.
