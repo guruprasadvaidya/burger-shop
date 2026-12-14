@@ -57,6 +57,16 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-01b — AuthContext, CartContext, Navbar, layout  (2026-12-14)
+- **Files:** `src/context/AuthContext.tsx`, `src/context/CartContext.tsx`, `src/components/Navbar.tsx`, `src/app/providers.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, temporary `src/app/page.tsx`.
+- **Status: Tested.** `tsc --noEmit` passed; `npm run lint` passed; `GET /` → 200 with the navbar rendered. The client-side login switch (Login → "Hi, name") isn't browser-verified yet; that happens in F-02 once the login page exists.
+- **How to explain it:** "Because the auth cookie is httpOnly, the client learns who is logged in by calling `/auth/me` once, inside a React Context that every page shares. The cart context loads only for customers, since an admin would get a 403, and it re-fetches the server-computed summary after every change instead of trusting local maths. The navbar hides the login area while auth is loading, so a logged-in user never sees a 'Login' flash."
+
+### F-01a — API proxy, fetch wrapper, types, formatters  (2026-12-14)
+- **Files:** `frontend/next.config.ts` (rewrites `/api/:path*` → `BACKEND_URL/api/:path*`), `frontend/.env.local` (gitignored), `src/lib/api.ts` (`api<T>()`, `ApiError`), `src/lib/types.ts`, `src/lib/format.ts` (`formatPrice`, `formatDateTime`, `STATUS_LABEL`).
+- **Status: Verified** through `localhost:3000`: categories → 200; `/auth/me` with no cookie → 401; login → 200 and the `token` cookie is stored for **localhost:3000** (the frontend origin); `/auth/me` with that cookie → 200. `tsc --noEmit` passed.
+- **How to explain it:** "The browser only ever talks to the frontend's own origin. Next.js rewrites `/api/*` to the Express server, so the httpOnly auth cookie is first-party and survives deployment on two different domains. Every call goes through one `api()` function that unwraps `{ success, data }` and turns failures into an `ApiError` with a status code. Money arrives as strings and is only formatted for display, never calculated on the client."
+
 ### B-1 — Add `GET /api/orders` (backend integration fix)  (2026-12-14)
 - **Goal:** Let the My Orders page (PRD §7.9) list a customer's own orders with pagination.
 - **Decision & why:** The service `listOrders` and `ordersQuerySchema` already existed but were never connected. We reused them and added only a controller and a route, which keeps the change as small and low-risk as possible.
