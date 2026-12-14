@@ -1,4 +1,4 @@
-// The ONE function every page uses to talk to the backend.
+ // The ONE function every page uses to talk to the backend.
 // Centralizing it means cookies, JSON, and error handling are done the same way everywhere.
 
 // A failed API call. `status` lets callers react differently (401 = logged out, 403 = not allowed, 400 = show message).

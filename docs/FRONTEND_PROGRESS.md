@@ -57,6 +57,11 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-02 — Login and Signup pages  (2026-12-14)
+- **Files:** `src/lib/validation.ts`, `src/components/ui.tsx` (`Field`, `Button`, `ErrorBox`, `Spinner`), `src/app/login/page.tsx`, `src/app/signup/page.tsx`.
+- **Status: Tested.** `tsc` and lint passed; `/login` and `/signup` → 200 with the form rendered. Browser check by the user is pending.
+- **How to explain it:** "Forms validate on the client first because the backend only returns a generic 400. The rules mirror the backend, and we're stricter where the PRD and backend disagree (password 8, phone exactly 10 digits). After login we redirect by role, and the `?next=` path is accepted only if it's an in-site path, which prevents an open redirect. The submit button is disabled while the request runs, to prevent double submits."
+
 ### F-01b — AuthContext, CartContext, Navbar, layout  (2026-12-14)
 - **Files:** `src/context/AuthContext.tsx`, `src/context/CartContext.tsx`, `src/components/Navbar.tsx`, `src/app/providers.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, temporary `src/app/page.tsx`.
 - **Status: Tested.** `tsc --noEmit` passed; `npm run lint` passed; `GET /` → 200 with the navbar rendered. The client-side login switch (Login → "Hi, name") isn't browser-verified yet; that happens in F-02 once the login page exists.
