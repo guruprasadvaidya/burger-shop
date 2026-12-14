@@ -10,6 +10,9 @@ type CartContextValue = {
   itemCount: number; // total quantity, shown in the navbar
   refreshCart: () => Promise<void>;
   addToCart: (menuItemId: number, quantity: number) => Promise<void>;
+  updateQuantity: (cartItemId: number, quantity: number) => Promise<void>;
+  removeItem: (cartItemId: number) => Promise<void>;
+  clearCart: () => Promise<void>;
 };
 
 const CartContext = createContext<CartContextValue | null>(null);
@@ -33,7 +36,7 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
       .catch(() => setCart(null));
   }, [isCustomer, user?.id]);
 
-  // POST /cart/items returns a raw row, not the summary -> refetch the summary afterwards.
+  // Every mutation returns a raw row, NOT the summary -> always refetch the summary afterwards.
   const addToCart = useCallback(
     async (menuItemId: number, quantity: number) => {
       await api("/cart/items", { method: "POST", body: { menuItemId, quantity } });
@@ -42,12 +45,36 @@ export function CartProvider({ children }: { children: React.ReactNode }) {
     [refreshCart],
   );
 
+  // cartItemId = the cart row id (CartItem.id), NOT the menu item id. Quantity 0 deletes the row.
+  const updateQuantity = useCallback(
+    async (cartItemId: number, quantity: number) => {
+      await api(`/cart/items/${cartItemId}`, { method: "PATCH", body: { quantity } });
+      await refreshCart();
+    },
+    [refreshCart],
+  );
+
+  const removeItem = useCallback(
+    async (cartItemId: number) => {
+      await api(`/cart/items/${cartItemId}`, { method: "DELETE" });
+      await refreshCart();
+    },
+    [refreshCart],
+  );
+
+  const clearCart = useCallback(async () => {
+    await api("/cart", { method: "DELETE" });
+    await refreshCart();
+  }, [refreshCart]);
+
   // Derive instead of resetting state: a guest/admin never sees a previous customer's cart.
   const visibleCart = isCustomer ? cart : null;
   const itemCount = visibleCart?.items.reduce((sum, item) => sum + item.quantity, 0) ?? 0;
 
   return (
-    <CartContext.Provider value={{ cart: visibleCart, itemCount, refreshCart, addToCart }}>
+    <CartContext.Provider
+      value={{ cart: visibleCart, itemCount, refreshCart, addToCart, updateQuantity, removeItem, clearCart }}
+    >
       {children}
     </CartContext.Provider>
   );

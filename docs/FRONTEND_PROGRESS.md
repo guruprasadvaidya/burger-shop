@@ -57,6 +57,13 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-04 — Cart page + route guard  (2026-12-14)
+- **Files:** `src/app/cart/page.tsx`, `src/context/CartContext.tsx` (+ `updateQuantity`, `removeItem`, `clearCart`), `src/hooks/useRequireRole.ts`, `src/components/Guard.tsx` (403 view), `src/components/PriceSummary.tsx`.
+- **Status: Tested.** `tsc` and lint passed; `/cart` → 200; every cart API the page uses was exercised through the proxy (see the api-contract log). Browser check by the user is pending.
+- **How to explain it:** "The cart page never calculates charged money. Each change is sent to the server, and then the cart summary is re-fetched, so the screen always matches what checkout will charge. Buttons are disabled while a change runs, which is the UI version of the backend's row lock. The min-order and free-delivery messages use client maths only as hints; the server enforces the real rules. Pages are wrapped in a `Guard` that sends guests to login and shows a 403 to the wrong role. That's UX only, because the API enforces access anyway."
+
+(F-03 was browser-verified by the user.)
+
 ### F-03 — Home, Menu, Item detail  (2026-12-14)
 - **Files:** `src/app/page.tsx` (hero + featured), `src/app/menu/page.tsx` (category tabs, debounced search, pagination), `src/app/menu/[id]/page.tsx` (quantity 1–10), `src/components/AddToCartButton.tsx`, `MenuItemCard.tsx`, `FoodImage.tsx`.
 - **Status: Tested.** `tsc` and lint passed; `/`, `/menu`, `/menu/1`, `/menu/9999` → 200; through the proxy, featured returns 4 items and `category=Sides&search=fries` returns French Fries and Peri Peri Fries. Browser check by the user is pending.

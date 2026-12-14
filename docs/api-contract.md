@@ -406,4 +406,5 @@ Mark an endpoint RUNTIME-VERIFIED only after observing a real response. Note any
 | POST /auth/signup | 2026-12-14 | PowerShell script | Matches. 201, `data.user` without token, cookie set |
 | POST /cart/items | 2026-12-14 | PowerShell script | Matches. 200, raw row with `menu_items.price` `"99"` |
 | POST /orders (inline address) | 2026-12-14 | PowerShell script | Matches. 201, `BRG-20261214-0001`; 2×99 + 79 = 277, delivery 30, tax 13.85, total 320.85 ✔ |
+| GET /cart, PATCH/DELETE /cart/items/:itemId, DELETE /cart | 2026-12-14 | PowerShell via frontend proxy | Matches. 129 + 30 + 6.45 = 165.45 ✔; qty 11 → 400 `Invalid cart item update data`; qty 0 removes; deleting a missing item → 404; cart money fields have 2 decimals (`"129.00"`) |
 | GET /orders | 2026-12-14 | PowerShell script | Matches. Empty list; 1 order with `_count.order_items: 2`; another user sees none; `limit=100` → 400; page beyond range → empty `items` |
