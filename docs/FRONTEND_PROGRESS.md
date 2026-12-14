@@ -57,6 +57,47 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 
 ## Task log
 
+### F-06 — My Orders + Order detail (timeline, cancel, 15 s polling)  (2026-12-14)
+- **Files:** `src/app/orders/page.tsx`, `src/app/orders/[id]/page.tsx`, `src/hooks/usePolling.ts`, `src/components/StatusBadge.tsx`, `StatusTimeline.tsx`, `OrderItemsTable.tsx`.
+- **Status: Tested.** `tsc` and lint passed; pages → 200. API through the proxy: another customer opening A's order → 404; cancel PLACED → 200 with history PLACED>CANCELLED; cancel again → 400; **race:** admin moves to PREPARING, then customer cancel → 400 `Only placed orders can be cancelled`, and the customer sees PREPARING. **Verified** by the user in the browser, including an admin status change (Thunder Client) appearing on the customer page within 15 s without a reload. Production builds pass locally: backend `npm run build` and frontend `next build` (11 routes).
+- **How to explain it:** "Live status uses polling every 15 seconds: simple, works through the proxy, and needs no backend change. The trade-off is up to 15 s of delay. The timer is cleared on unmount, paused while the tab is hidden, and stopped once the order is Delivered or Cancelled. If a cancel loses a race with the admin, the backend's conditional update rejects it, and we show the message and re-fetch the real status. Order items display snapshots, so old orders never change when menu prices do."
+
+### F-05 — Checkout + Order success  (2026-12-14)
+- **Files:** `src/app/checkout/page.tsx`, `src/app/orders/[id]/success/page.tsx`.
+- **Status: Tested.** `tsc` and lint passed; both pages → 200. API flow through the proxy: `POST /addresses` → id 6, auto-default (the user's first address). **Concurrency test:** two simultaneous `POST /orders` for the same cart → A `201 BRG-20261214-0002`, B `400 "Your cart is empty"`, and the cart is empty afterwards. This proves the backend's `FOR UPDATE` cart lock prevents duplicate orders. Browser check by the user is pending.
+- **Debugging lesson:** the first concurrency attempt returned 401 twice because PowerShell 5.1 silently drops a hand-set `Cookie` header. The test was broken, not the app. Always validate the test before trusting its result.
+- **How to explain it:** "Checkout never sends prices. It sends only an address choice, a note and COD; the server re-reads the cart and recalculates everything in one transaction. A double-click is blocked twice: the button disables, and the backend row-locks the cart, so the second request finds it empty. 'Save this address' takes two calls, so I keep the created address id and reuse it on retry, which avoids duplicate addresses after a partial failure."
+- **Deployment TODO:** change the seeded admin password (`Admin@123` was guessable in 2 tries) on the live database.
+
+### F-04 — Cart page + route guard  (2026-12-14)
+- **Files:** `src/app/cart/page.tsx`, `src/context/CartContext.tsx` (+ `updateQuantity`, `removeItem`, `clearCart`), `src/hooks/useRequireRole.ts`, `src/components/Guard.tsx` (403 view), `src/components/PriceSummary.tsx`.
+- **Status: Tested.** `tsc` and lint passed; `/cart` → 200; every cart API the page uses was exercised through the proxy (see the api-contract log). Browser check by the user is pending.
+- **How to explain it:** "The cart page never calculates charged money. Each change is sent to the server, and then the cart summary is re-fetched, so the screen always matches what checkout will charge. Buttons are disabled while a change runs, which is the UI version of the backend's row lock. The min-order and free-delivery messages use client maths only as hints; the server enforces the real rules. Pages are wrapped in a `Guard` that sends guests to login and shows a 403 to the wrong role. That's UX only, because the API enforces access anyway."
+
+(F-03 was browser-verified by the user.)
+
+### F-03 — Home, Menu, Item detail  (2026-12-14)
+- **Files:** `src/app/page.tsx` (hero + featured), `src/app/menu/page.tsx` (category tabs, debounced search, pagination), `src/app/menu/[id]/page.tsx` (quantity 1–10), `src/components/AddToCartButton.tsx`, `MenuItemCard.tsx`, `FoodImage.tsx`.
+- **Status: Tested.** `tsc` and lint passed; `/`, `/menu`, `/menu/1`, `/menu/9999` → 200; through the proxy, featured returns 4 items and `category=Sides&search=fries` returns French Fries and Peri Peri Fries. Browser check by the user is pending.
+- **How to explain it:** "Each menu response is tagged with the query it belongs to, and the effect cleanup marks older requests stale, so a slow old response can never overwrite newer results (a race condition). Search is debounced by 300 ms to cut requests. Add-to-cart rules live in one component: guests are sent to login with a safe `next` path, admins don't see the button, and sold-out items are disabled. The server's error message (e.g. the max-10 rule) is shown as-is."
+
+(F-02 was browser-verified by the user: signup, login, logout and field errors all work.)
+
+### F-02 — Login and Signup pages  (2026-12-14)
+- **Files:** `src/lib/validation.ts`, `src/components/ui.tsx` (`Field`, `Button`, `ErrorBox`, `Spinner`), `src/app/login/page.tsx`, `src/app/signup/page.tsx`.
+- **Status: Tested.** `tsc` and lint passed; `/login` and `/signup` → 200 with the form rendered. Browser check by the user is pending.
+- **How to explain it:** "Forms validate on the client first because the backend only returns a generic 400. The rules mirror the backend, and we're stricter where the PRD and backend disagree (password 8, phone exactly 10 digits). After login we redirect by role, and the `?next=` path is accepted only if it's an in-site path, which prevents an open redirect. The submit button is disabled while the request runs, to prevent double submits."
+
+### F-01b — AuthContext, CartContext, Navbar, layout  (2026-12-14)
+- **Files:** `src/context/AuthContext.tsx`, `src/context/CartContext.tsx`, `src/components/Navbar.tsx`, `src/app/providers.tsx`, `src/app/layout.tsx`, `src/app/globals.css`, temporary `src/app/page.tsx`.
+- **Status: Tested.** `tsc --noEmit` passed; `npm run lint` passed; `GET /` → 200 with the navbar rendered. The client-side login switch (Login → "Hi, name") isn't browser-verified yet; that happens in F-02 once the login page exists.
+- **How to explain it:** "Because the auth cookie is httpOnly, the client learns who is logged in by calling `/auth/me` once, inside a React Context that every page shares. The cart context loads only for customers, since an admin would get a 403, and it re-fetches the server-computed summary after every change instead of trusting local maths. The navbar hides the login area while auth is loading, so a logged-in user never sees a 'Login' flash."
+
+### F-01a — API proxy, fetch wrapper, types, formatters  (2026-12-14)
+- **Files:** `frontend/next.config.ts` (rewrites `/api/:path*` → `BACKEND_URL/api/:path*`), `frontend/.env.local` (gitignored), `src/lib/api.ts` (`api<T>()`, `ApiError`), `src/lib/types.ts`, `src/lib/format.ts` (`formatPrice`, `formatDateTime`, `STATUS_LABEL`).
+- **Status: Verified** through `localhost:3000`: categories → 200; `/auth/me` with no cookie → 401; login → 200 and the `token` cookie is stored for **localhost:3000** (the frontend origin); `/auth/me` with that cookie → 200. `tsc --noEmit` passed.
+- **How to explain it:** "The browser only ever talks to the frontend's own origin. Next.js rewrites `/api/*` to the Express server, so the httpOnly auth cookie is first-party and survives deployment on two different domains. Every call goes through one `api()` function that unwraps `{ success, data }` and turns failures into an `ApiError` with a status code. Money arrives as strings and is only formatted for display, never calculated on the client."
+
 ### B-1 — Add `GET /api/orders` (backend integration fix)  (2026-12-14)
 - **Goal:** Let the My Orders page (PRD §7.9) list a customer's own orders with pagination.
 - **Decision & why:** The service `listOrders` and `ordersQuerySchema` already existed but were never connected. We reused them and added only a controller and a route, which keeps the change as small and low-risk as possible.
