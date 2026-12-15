@@ -1,8 +1,8 @@
 # PRD: Burger Shop Ordering App
 
 > Text version of `Burger_Shop_PRD Assignment.docx` (repo root), converted 2026-12-14.
-> Content is faithful to the original. Engineering notes about conflicts with the implementation
-> are kept separately in `CLAUDE.md` §6 ("PRD vs implementation"). Do not edit requirements here.
+> Content is faithful to the original. Where the implementation differs, see
+> `docs/api-contract.md`. Do not edit requirements here.
 
 **Intern Learning Assignment | Next.js + Node/Express + PostgreSQL | Version 1.0**
 

@@ -9,8 +9,7 @@
 > This file supersedes `backend/docs/api-contract.md` for frontend integration. That older file
 > was written from the PRD **before** implementation and is wrong in several places (see section 9).
 >
-> **Rule:** if code and this file disagree, the code wins. Fix this file, and note the change in
-> `docs/FRONTEND_PROGRESS.md`.
+> **Rule:** if code and this file disagree, the code wins. Fix this file.
 
 ---
 

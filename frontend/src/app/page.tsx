@@ -41,7 +41,7 @@ export default function Home() {
           </div>
           <img src="/logo.svg" alt="" className="mx-auto w-44 -rotate-6 sm:w-full sm:max-w-72" />
         </div>
-        {/* Real business rules only (CLAUDE.md §7): no invented claims or fake reviews. */}
+        {/* Real business rules only: no invented claims or fake reviews. */}
         <ul className="flex flex-wrap justify-center gap-x-8 gap-y-1 bg-ink px-6 py-3 text-sm font-medium text-cream">
           <li>Free delivery from ₹500</li>
           <li>Cash on Delivery</li>

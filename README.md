@@ -182,7 +182,7 @@ burger-shop/
 │   └── src/            routes · middlewares · schemas · controllers · services · utils · db (schema.sql, seed.sql)
 ├── frontend/           Next.js app
 │   └── src/            app (pages) · components · context (auth, cart) · hooks · lib (api client, types)
-└── docs/               PRD, API contract, progress log
+└── docs/               PRD, API contract
 ```
 
 ---
