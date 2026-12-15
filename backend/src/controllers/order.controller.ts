@@ -62,10 +62,6 @@ export const getOrder = async (
     const userId = res.locals.user.id;
     const { id } = res.locals.validateData;
 
-    // TEMPORARY DEBUG LOGS
-    console.log("Authenticated user ID:", userId);
-    console.log("Requested order ID:", id);
-
     const order = await getOrderService(userId, id);
 
     return res.status(200).json({
