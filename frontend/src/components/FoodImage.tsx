@@ -1,22 +1,28 @@
 /* eslint-disable @next/next/no-img-element */
 // Plain <img> on purpose: image URLs are typed in by the admin and can be on any host.
 // next/image would require allow-listing every host (or allowing all, which is unsafe).
+import { foodEmoji } from "@/lib/foodEmoji";
 
 type Props = {
   src: string | null;
-  alt: string;
+  alt: string; // the item name; also used to pick the emoji when there is no photo
+  category?: string;
   className?: string;
   dimmed?: boolean; // greyed out when sold out
 };
 
-export default function FoodImage({ src, alt, className = "", dimmed = false }: Props) {
+export default function FoodImage({ src, alt, category, className = "", dimmed = false }: Props) {
   const base = `w-full object-cover ${dimmed ? "opacity-50 grayscale" : ""} ${className}`;
 
-  // Seed data has no images, so show a friendly placeholder instead of a broken image icon.
   if (!src) {
+    const { emoji, tile } = foodEmoji(alt, category);
     return (
-      <div className={`flex items-center justify-center bg-orange-50 text-5xl ${base}`} aria-label={alt}>
-        🍔
+      <div
+        role="img"
+        aria-label={alt}
+        className={`flex items-center justify-center leading-none ${tile} ${base}`}
+      >
+        {emoji}
       </div>
     );
   }

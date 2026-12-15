@@ -48,7 +48,7 @@ export default function MenuPage() {
     api<Paginated<MenuItemWithCategory>>(`/menu/items?${queryKey}`)
       .then((data) => !stale && setResult({ key: queryKey, data }))
       .catch((err) =>
-        !stale && setResult({ key: queryKey, error: err instanceof ApiError ? err.message : "Could not load menu" }),
+        !stale && setResult({ key: queryKey, error: err instanceof ApiError ? err.message : "The menu ghosted us. Refresh and try again." }),
       );
     return () => {
       stale = true;
@@ -65,14 +65,18 @@ export default function MenuPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <h1 className="text-2xl font-bold">Menu</h1>
+      <div>
+        <h1 className="font-display text-4xl">The menu ate</h1>
+        <p className="mt-1 text-stone-600">Now it&apos;s your turn.</p>
+      </div>
 
       <input
         type="search"
-        placeholder="Search burgers, sides, drinks..."
+        aria-label="Search the menu"
+        placeholder="What are we craving?"
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
-        className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-orange-300 sm:max-w-sm"
+        className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard sm:max-w-sm"
       />
 
       <div className="flex flex-wrap gap-2">
@@ -81,7 +85,7 @@ export default function MenuPage() {
             key={c.id}
             onClick={() => selectCategory(c.name)}
             className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              category === c.name ? "bg-orange-600 text-white" : "border border-stone-300 bg-white hover:bg-stone-100"
+              category === c.name ? "bg-brand text-white" : "border border-stone-300 bg-white hover:bg-stone-100"
             }`}
           >
             {c.name || "All"}
@@ -94,7 +98,7 @@ export default function MenuPage() {
       ) : result?.error ? (
         <ErrorBox message={result.error} />
       ) : result?.data && result.data.items.length === 0 ? (
-        <p className="py-10 text-center text-sm text-stone-500">No items match your search.</p>
+        <p className="py-10 text-center text-sm text-stone-500">Nothing came up. Try another craving?</p>
       ) : (
         result?.data && (
           <>

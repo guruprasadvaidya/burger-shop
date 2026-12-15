@@ -5,7 +5,7 @@ import Link from "next/link";
 import { useParams } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { OrderDetail } from "@/lib/types";
-import { formatDateTime } from "@/lib/format";
+import { formatDateTime, STATUS_VIBE } from "@/lib/format";
 import { usePolling } from "@/hooks/usePolling";
 import Guard from "@/components/Guard";
 import StatusBadge from "@/components/StatusBadge";
@@ -33,7 +33,7 @@ function OrderDetailContent() {
     api<OrderDetail>(`/orders/${id}`)
       .then(setOrder)
       // 404 also covers "this order belongs to someone else" (server hides it on purpose)
-      .catch((err) => setLoadError(err instanceof ApiError ? err.message : "Could not load order"));
+      .catch((err) => setLoadError(err instanceof ApiError ? err.message : "Couldn't load this order. Refresh and try again."));
   }, [id]);
 
   useEffect(load, [load]);
@@ -43,7 +43,7 @@ function OrderDetailContent() {
   usePolling(load, 15_000, !!order && !isFinal);
 
   async function cancelOrder() {
-    if (!window.confirm("Cancel this order?")) return;
+    if (!window.confirm("Cancel this order? It can't be undone.")) return;
     setCancelling(true);
     setActionError("");
     try {
@@ -51,7 +51,7 @@ function OrderDetailContent() {
       setOrder(updated);
     } catch (err) {
       // Race: the admin may have moved it to PREPARING a moment ago -> 400 from the server.
-      setActionError(err instanceof ApiError ? err.message : "Could not cancel the order");
+      setActionError(err instanceof ApiError ? err.message : "Couldn't cancel the order. Try again.");
       load(); // refresh so the screen shows the real current status
     } finally {
       setCancelling(false);
@@ -62,7 +62,7 @@ function OrderDetailContent() {
     return (
       <div className="flex flex-col gap-3">
         <ErrorBox message={loadError} />
-        <Link href="/orders" className="text-sm font-medium text-orange-600">← My Orders</Link>
+        <Link href="/orders" className="text-sm font-medium text-brand">← My Orders</Link>
       </div>
     );
   }
@@ -72,7 +72,7 @@ function OrderDetailContent() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/orders" className="text-sm font-medium text-orange-600">← My Orders</Link>
+      <Link href="/orders" className="text-sm font-medium text-brand">← My Orders</Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -84,7 +84,8 @@ function OrderDetailContent() {
 
       <section className="rounded-xl border border-stone-200 bg-white p-5">
         <StatusTimeline status={order.status} history={order.order_status_history} />
-        {!isFinal && <p className="mt-3 text-xs text-stone-500">Status updates automatically every 15 seconds.</p>}
+        <p className="mt-4 font-medium">{STATUS_VIBE[order.status]}</p>
+        {!isFinal && <p className="mt-1 text-xs text-stone-500">This page updates itself. No need to refresh.</p>}
       </section>
 
       <ErrorBox message={actionError} />

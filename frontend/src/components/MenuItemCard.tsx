@@ -1,5 +1,5 @@
 import Link from "next/link";
-import type { MenuItem } from "@/lib/types";
+import type { MenuItemWithCategory } from "@/lib/types";
 import { formatPrice } from "@/lib/format";
 import AddToCartButton from "./AddToCartButton";
 import FoodImage from "./FoodImage";
@@ -16,15 +16,15 @@ export function VegBadge({ isVeg }: { isVeg: boolean }) {
   );
 }
 
-export default function MenuItemCard({ item }: { item: MenuItem }) {
+export default function MenuItemCard({ item }: { item: MenuItemWithCategory }) {
   return (
     <div className="flex flex-col overflow-hidden rounded-xl border border-stone-200 bg-white shadow-sm">
       <Link href={`/menu/${item.id}`}>
-        <FoodImage src={item.image_url} alt={item.name} className="h-40" dimmed={!item.is_available} />
+        <FoodImage src={item.image_url} alt={item.name} category={item.categories.name} className="h-40 text-7xl" dimmed={!item.is_available} />
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">
-          <Link href={`/menu/${item.id}`} className="font-semibold hover:text-orange-600">
+          <Link href={`/menu/${item.id}`} className="font-semibold hover:text-brand">
             {item.name}
           </Link>
           <VegBadge isVeg={item.is_veg} />

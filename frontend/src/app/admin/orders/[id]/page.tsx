@@ -58,7 +58,7 @@ function AdminOrderDetailContent() {
     return (
       <div className="flex flex-col gap-3">
         <ErrorBox message={loadError} />
-        <Link href="/admin/orders" className="text-sm font-medium text-orange-600">← All orders</Link>
+        <Link href="/admin/orders" className="text-sm font-medium text-brand">← All orders</Link>
       </div>
     );
   }
@@ -69,7 +69,7 @@ function AdminOrderDetailContent() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/admin/orders" className="text-sm font-medium text-orange-600">← All orders</Link>
+      <Link href="/admin/orders" className="text-sm font-medium text-brand">← All orders</Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>

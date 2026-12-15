@@ -29,7 +29,7 @@ function OrdersContent() {
         setData(d);
         setError("");
       })
-      .catch((err) => setError(err instanceof ApiError ? err.message : "Could not load orders"));
+      .catch((err) => setError(err instanceof ApiError ? err.message : "Couldn't load your orders. Refresh and try again."));
   }, [page]);
 
   useEffect(load, [load]);
@@ -42,21 +42,22 @@ function OrdersContent() {
     return (
       <div className="py-16 text-center">
         <p className="text-5xl">🧾</p>
-        <h1 className="mt-3 text-xl font-bold">No orders yet</h1>
-        <Link href="/menu" className="mt-4 inline-block text-sm font-medium text-orange-600">Order your first burger →</Link>
+        <h1 className="mt-3 font-display text-3xl">No orders yet? Wild.</h1>
+        <p className="mt-1 text-stone-600">Every food era starts somewhere.</p>
+        <Link href="/menu" className="mt-4 inline-block text-sm font-medium text-brand">Start yours →</Link>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">My Orders</h1>
+      <h1 className="font-display text-3xl">My Orders</h1>
       {error && <ErrorBox message={error} />}
       <ul className="flex flex-col gap-3">
         {data.items.map((o) => (
           <li key={o.id}>
             <Link href={`/orders/${o.id}`}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-4 hover:border-orange-400">
+              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-4 hover:border-brand">
               <div>
                 <p className="font-mono font-semibold">{o.order_number}</p>
                 <p className="text-sm text-stone-500">

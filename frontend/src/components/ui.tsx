@@ -16,7 +16,7 @@ export function Field({ label, error, id, ...inputProps }: FieldProps) {
         id={inputId}
         {...inputProps}
         aria-invalid={!!error}
-        className={`rounded-md border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-orange-300 ${
+        className={`rounded-md border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard ${
           error ? "border-red-500" : "border-stone-300"
         }`}
       />
@@ -31,9 +31,9 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
   const styles = {
-    primary: "bg-orange-600 text-white hover:bg-orange-700",
+    primary: "bg-brand text-white hover:bg-brand-dark",
     secondary: "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100",
-    danger: "bg-red-600 text-white hover:bg-red-700",
+    danger: "border border-red-600 bg-white text-red-700 hover:bg-red-50",
   }[variant];
   return (
     <button
@@ -52,6 +52,6 @@ export function ErrorBox({ message }: { message: string }) {
   );
 }
 
-export function Spinner({ label = "Loading..." }: { label?: string }) {
+export function Spinner({ label = "Hold on, it's loading..." }: { label?: string }) {
   return <p className="py-10 text-center text-sm text-stone-500">{label}</p>;
 }
