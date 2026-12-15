@@ -131,17 +131,7 @@ export const placeOrder = async (userId: number, data: PlaceOrderData) => {
   ) AS lock_result
 `;
 
-// const dbInfo = await tx.$queryRaw`
-//   SELECT
-//     current_database() AS database,
-//     current_schema() AS schema,
-//     current_setting('search_path') AS search_path
-// `;
-
-// console.log("Transaction DB:", dbInfo);
-
     // Find the highest order sequence generated for today.
- // Find the highest order sequence generated for today.
 const sequenceRows = await tx.$queryRaw<{ sequence: number }[]>`
   SELECT COALESCE(
     MAX(SPLIT_PART(order_number, '-', 3)::INTEGER),

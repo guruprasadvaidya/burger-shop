@@ -7,11 +7,10 @@
 
 ## Current status
 
-- **Goal for 2026-12-14:** frontend complete and **deployed live before end of day**.
-- **Mode:** SHIP-AND-UNDERSTAND. Claude writes the code; the user must be able to explain every step (see CLAUDE.md §2).
-- **Backend:** complete; B-1 fix (`GET /api/orders`) **verified**. Not committed yet.
-- **Frontend:** Next.js 16.5.1 starter, untracked in git.
-- **Next step:** F-00 (commits + branch, needs user OK) → F-01 foundation.
+- **Live since 2026-12-15:** https://burger-shop-iota-three.vercel.app (API: https://burger-shop-api-7nzo.onrender.com).
+- **F-00 … F-11 done.** Submission cleanup (F-10) is on branch `chore/submission`.
+- **Next (bonus, PRD §15), on branch `feature/bonus-tests-docker`:** F-12 Docker Compose for Postgres → F-13 Jest unit tests (price calculation + status transitions).
+- **Mode for F-12/F-13: GUIDED.** The user writes and runs the code step by step; Claude explains, hints and reviews (the user wants to learn testing and Docker hands-on).
 
 ---
 
@@ -21,18 +20,20 @@ Each step: build → explain → check questions → test → log → commit (on
 
 | # | Step | PRD | Status |
 |---|---|---|---|
-| F-00 | Git: commit docs + B-1 fix; create the `feature/frontend` branch; commit the Next starter | §14 Git | Pending |
-| F-01 | Foundation: `next.config.ts` rewrites, `lib/api.ts`, API types, `AuthContext`, `CartContext`, layout + navbar | §5, §7.13 | Pending |
-| F-02 | Login + Signup pages, client validation, role-based redirect | §7.2, §7.3 | Pending |
-| F-03 | Home (featured) + Menu (tabs, search, Sold Out) + Item detail | §7.1, §7.4, §7.5 | Pending |
-| F-04 | Cart page (stepper, remove, clear, totals, min-order hint) | §7.6 | Pending |
-| F-05 | Checkout (saved or new address, save checkbox, note, COD) + Success page | §7.7, §7.8 | Pending |
-| F-06 | My Orders + Order detail (timeline, cancel, 15 s polling) | §7.9, §7.10 | Pending |
-| F-07 | Admin orders dashboard (Active/Completed tabs, filters, next-status action) | §7.11 | Pending |
-| F-08 | Admin menu management (table, add/edit, availability, delete) | §7.12 | Pending |
-| F-09 | Guards, 403 page, loading/error/empty states, responsive pass | §7.13 | Pending |
-| F-10 | Submission hygiene: remove console.logs (B-7), README, `.env.example`, lint | §11, §16 | Pending |
-| F-11 | Deploy: GitHub → hosted Postgres → Render backend → Vercel frontend; verify the full flow live | §15 | Pending |
+| F-00 | Git: commit docs + B-1 fix; create the `feature/frontend` branch; commit the Next starter | §14 Git | Done |
+| F-01 | Foundation: `next.config.ts` rewrites, `lib/api.ts`, API types, `AuthContext`, `CartContext`, layout + navbar | §5, §7.13 | Done |
+| F-02 | Login + Signup pages, client validation, role-based redirect | §7.2, §7.3 | Done |
+| F-03 | Home (featured) + Menu (tabs, search, Sold Out) + Item detail | §7.1, §7.4, §7.5 | Done |
+| F-04 | Cart page (stepper, remove, clear, totals, min-order hint) | §7.6 | Done |
+| F-05 | Checkout (saved or new address, save checkbox, note, COD) + Success page | §7.7, §7.8 | Done |
+| F-06 | My Orders + Order detail (timeline, cancel, 15 s polling) | §7.9, §7.10 | Done |
+| F-07 | Admin orders dashboard (Active/Completed tabs, filters, next-status action) | §7.11 | Done |
+| F-08 | Admin menu management (table, add/edit, availability, delete) | §7.12 | Done |
+| F-09 | Guards, 403 page, loading/error/empty states, responsive pass | §7.13 | Done |
+| F-10 | Submission hygiene: remove console.logs (B-7), README, `.env.example`, lint | §11, §16 | Done |
+| F-11 | Deploy: GitHub → hosted Postgres → Render backend → Vercel frontend; verify the full flow live | §15 | Verified |
+| F-12 | Bonus: Docker Compose for Postgres (auto-loads schema + seed) | §15 | Next |
+| F-13 | Bonus: Jest unit tests for `calculateTotals` and status transitions | §15 | Pending |
 
 ---
 
@@ -56,6 +57,20 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 ---
 
 ## Task log
+
+### F-10 — Submission hygiene  (2026-12-15)
+- **Done:** removed debug `console.log`s from `getOrder` and the commented debug block in `order.service.ts`; deleted `test-prisma.ts` (B-7). Added `backend/.env.example` and `frontend/.env.example` (placeholders only; `.gitignore` allows `!.env.example`). Wrote the root `README.md`: live links, features, architecture, key decisions, "Why snapshots?", local setup + seed, env table, API list, business rules, limitations.
+- **Status: Tested.** Backend `tsc` passed after the cleanup. The README's fresh-clone steps (§13 #10) have **not** been run from a clean clone yet.
+- **Decision (F-13):** Jest over Vitest, because Jest is the most widely used and is what the PRD names. Accepted cost: the backend is native ESM (`"type": "module"`), so Jest needs extra ESM + TypeScript setup.
+- **How to explain this:** "`.env.example` documents which variables are needed without exposing their values; the real `.env` stays gitignored. I removed debug logs because they leak internals and add noise in production logs (PRD §11)."
+
+### F-11 — Deployment  (2026-12-15)
+- **Live URLs:** frontend `https://burger-shop-iota-three.vercel.app` (Vercel, root `frontend/`, env `BACKEND_URL`) · backend `https://burger-shop-api-7nzo.onrender.com` (Render web service, Singapore, free, root `backend/`, build `npm install --include=dev && npx prisma generate && npm run build`, health check `/`) · database: Render Postgres free, Singapore, loaded with `schema.sql` + `seed.sql` via `psql`, admin password rotated (old `Admin@123` → 401 in production).
+- **Why not Neon:** the compute stayed in "starting up" on two attempts. Plan: move to Neon (free forever) before the Render free DB expires (~30 days after 2026-12-15). Only `DATABASE_URL` changes.
+- **Status: Verified (customer flow + access control)** against the live site: pages 200; categories through the Vercel proxy; `/auth/me` without a cookie → 401; signup → the `token` cookie is set on **`burger-shop-iota-three.vercel.app`** with `Secure` and `HttpOnly` (proves the same-origin proxy design works in production); `/auth/me` with the cookie → 200; add to cart → cart → place order `BRG-20261215-0001` → my orders → cancel; customer → `/admin/orders` → 403; order detail without login → 401. Test account `live-test-1315891367@example.com` (its order was cancelled). Admin login on the live site **verified by the user** (2026-12-15), after fixing a corrupted hash (see below). `FRONTEND_URL` on Render set to the Vercel URL (Save and deploy, a runtime value). UptimeRobot monitor active on the backend `/`.
+- **Incident: admin login failed in production.** Symptom: both the new and old passwords rejected. Diagnosis: the stored hash had length 26 starting `.fDDh/6` (valid bcrypt is 60 starting `$2b$12$`). Root cause: the `UPDATE` was run through a **double-quoted PowerShell string**, which expanded every `$…` in the hash as a variable. Fix: ran the `UPDATE` inside an interactive `psql` session (no shell in between), then re-checked length 60 / `$2b$12$`. Lesson: never pass `$`-containing data through double-quoted PowerShell strings; verify stored secrets by shape (length/prefix) without revealing them.
+- **Debugging lesson:** my test helper printed "2" and "1" for the expected-failure tests, because indexing a string returns its first character. Failure paths are exactly where test harnesses break, so I re-ran them properly before claiming a pass.
+- **Follow-ups:** set Render `FRONTEND_URL` to the Vercel URL; UptimeRobot ping on the backend `/` every 10 min; `npm audit` review; F-10 (README, `.env.example`, remove debug `console.log`s).
 
 ### F-08 — Admin menu management  (2026-12-14)
 - **Files:** `src/app/admin/menu/page.tsx` (table, availability switch, add/edit form, delete with soft/hard feedback).
