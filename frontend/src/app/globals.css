@@ -1,7 +1,18 @@
 @import "tailwindcss";
 
+/* BUNZO brand tokens. Tailwind turns each --color-x into bg-x / text-x / border-x,
+   so a rebrand means editing these lines, not every component. */
+@theme {
+  --color-brand: #d93216;
+  --color-brand-dark: #ad2410;
+  --color-mustard: #ffc42e;
+  --color-cream: #fff6e3;
+  --color-ink: #241510;
+}
+
 @theme inline {
   --font-sans: var(--font-geist-sans);
+  --font-display: var(--font-bagel);
 }
 
 body {

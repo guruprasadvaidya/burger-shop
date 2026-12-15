@@ -28,7 +28,7 @@ export default function StatusTimeline({ status, history }: Props) {
         const when = history.find((h) => h.status === step)?.changed_at;
         return (
           <li key={step} className="flex flex-col gap-1">
-            <div className={`h-2 rounded-full ${done ? "bg-orange-500" : "bg-stone-200"}`} />
+            <div className={`h-2 rounded-full ${done ? "bg-brand" : "bg-stone-200"}`} />
             <span className={`text-xs font-semibold sm:text-sm ${done ? "text-stone-900" : "text-stone-400"}`}>
               {STATUS_LABEL[step]}
             </span>

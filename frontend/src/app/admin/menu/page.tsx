@@ -246,7 +246,7 @@ function MenuItemForm({ item, categories, onCancel, onSaved }: FormProps) {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate
-      className="grid scroll-mt-20 gap-3 rounded-xl border border-orange-200 bg-white p-5 sm:grid-cols-2">
+      className="grid scroll-mt-20 gap-3 rounded-xl border border-mustard bg-white p-5 sm:grid-cols-2">
       <h2 className="font-bold sm:col-span-2">{item ? `Edit: ${item.name}` : "Add new item"}</h2>
       <div className="sm:col-span-2"><ErrorBox message={serverError} /></div>
 
@@ -266,7 +266,7 @@ function MenuItemForm({ item, categories, onCancel, onSaved }: FormProps) {
       <div className="flex flex-col gap-1 sm:col-span-2">
         <label htmlFor="description" className="text-sm font-medium text-stone-700">Description (optional)</label>
         <textarea id="description" name="description" rows={2} value={form.description} onChange={update}
-          className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-orange-300" />
+          className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard" />
       </div>
 
       <label className="flex items-center gap-2 text-sm">

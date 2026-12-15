@@ -41,7 +41,8 @@ export default function LoginPage() {
 
   return (
     <div className="mx-auto max-w-sm rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
-      <h1 className="mb-4 text-xl font-bold">Login</h1>
+      <h1 className="font-display text-3xl">Oh, you&apos;re back</h1>
+      <p className="mb-5 mt-1 text-sm text-stone-600">Log in. The burgers missed you, ngl.</p>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <ErrorBox message={serverError} />
         <Field label="Email" name="email" type="email" autoComplete="email"
@@ -51,7 +52,7 @@ export default function LoginPage() {
         <Button type="submit" disabled={submitting}>{submitting ? "Logging in..." : "Login"}</Button>
       </form>
       <p className="mt-4 text-center text-sm text-stone-600">
-        New here? <Link href="/signup" className="font-medium text-orange-600">Create an account</Link>
+        New here? Iconic. <Link href="/signup" className="font-medium text-brand">Create an account</Link>
       </p>
     </div>
   );

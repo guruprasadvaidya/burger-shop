@@ -63,7 +63,8 @@ export default function SignupPage() {
 
   return (
     <div className="mx-auto max-w-sm rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
-      <h1 className="mb-4 text-xl font-bold">Create account</h1>
+      <h1 className="font-display text-3xl">Join the bun side</h1>
+      <p className="mb-5 mt-1 text-sm text-stone-600">One quick form, then we feed you. Deal?</p>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">
         <ErrorBox message={serverError} />
         <Field label="Full name" name="name" autoComplete="name"
@@ -79,7 +80,7 @@ export default function SignupPage() {
         <Button type="submit" disabled={submitting}>{submitting ? "Creating account..." : "Sign up"}</Button>
       </form>
       <p className="mt-4 text-center text-sm text-stone-600">
-        Already have an account? <Link href="/login" className="font-medium text-orange-600">Login</Link>
+        Already one of us? <Link href="/login" className="font-medium text-brand">Login</Link>
       </p>
     </div>
   );
