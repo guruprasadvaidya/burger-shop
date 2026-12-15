@@ -82,7 +82,7 @@ function OrderDetailContent() {
         <StatusBadge status={order.status} />
       </div>
 
-      <section className="rounded-xl border border-stone-200 bg-white p-5">
+      <section className="rounded-3xl bg-white shadow-soft p-5">
         <StatusTimeline status={order.status} history={order.order_status_history} />
         <p className="mt-4 font-medium">{STATUS_VIBE[order.status]}</p>
         {!isFinal && <p className="mt-1 text-xs text-stone-500">This page updates itself. No need to refresh.</p>}
@@ -91,7 +91,7 @@ function OrderDetailContent() {
       <ErrorBox message={actionError} />
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-5">
+        <section className="flex flex-col gap-3 rounded-3xl bg-white shadow-soft p-5">
           <h2 className="font-bold">Items</h2>
           <OrderItemsTable items={order.order_items} />
           <div className="border-t border-stone-200 pt-3">
@@ -99,7 +99,7 @@ function OrderDetailContent() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-5 text-sm">
+        <section className="flex flex-col gap-3 rounded-3xl bg-white shadow-soft p-5 text-sm">
           <h2 className="font-bold">Delivery address</h2>
           <p>
             <span className="font-medium">{a.fullName}</span> · {a.phone}

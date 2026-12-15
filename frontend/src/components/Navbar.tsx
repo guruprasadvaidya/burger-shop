@@ -60,7 +60,7 @@ export default function Navbar() {
 
   return (
     <>
-      <header className="sticky top-0 z-10 border-b border-stone-200 bg-white">
+      <header className="sticky top-0 z-10 border-b border-stone-200/70 bg-white">
         <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-2.5">
           <Link
             href={user?.role === "ADMIN" ? "/admin/orders" : "/"}
@@ -92,7 +92,7 @@ export default function Navbar() {
                   <span className="hidden max-w-40 truncate text-stone-600 sm:block">Hi, {user.name.split(" ")[0]}</span>
                   <button
                     onClick={handleLogout}
-                    className="rounded-md border border-stone-300 px-3 py-1.5 hover:bg-stone-100"
+                    className="pressable rounded-full border border-stone-200 bg-white px-4 py-1.5 font-medium"
                   >
                     Logout
                   </button>
@@ -100,7 +100,7 @@ export default function Navbar() {
               ) : (
                 <>
                   <Link href="/login" className="hover:text-brand">Login</Link>
-                  <Link href="/signup" className="rounded-md bg-brand px-3 py-1.5 font-medium text-white hover:bg-brand-dark">
+                  <Link href="/signup" className="pressable rounded-full bg-brand px-4 py-1.5 font-semibold text-white hover:bg-brand-dark">
                     Sign up
                   </Link>
                 </>
@@ -112,7 +112,7 @@ export default function Navbar() {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-stone-200 bg-white sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-stone-200/70 bg-white sm:hidden"
       >
         {links.map((l) => (
           <Link

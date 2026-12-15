@@ -5,7 +5,9 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
 import type { MenuItemWithCategory, Paginated } from "@/lib/types";
+import { formatPrice } from "@/lib/format";
 import MenuItemCard from "@/components/MenuItemCard";
+import Ticker from "@/components/Ticker";
 import { ErrorBox, Spinner } from "@/components/ui";
 
 export default function Home() {
@@ -21,9 +23,12 @@ export default function Home() {
       );
   }, []);
 
+  // The hero sticker names a real item and its live price, so it stays true when the admin edits the menu.
+  const heroItem = featured?.find((item) => item.is_available && item.categories.name === "Burgers");
+
   return (
     <div className="flex flex-col gap-10">
-      <section className="overflow-hidden rounded-3xl bg-mustard text-ink">
+      <section className="overflow-hidden rounded-4xl bg-mustard text-ink shadow-soft">
         <div className="grid items-center gap-6 px-6 py-10 sm:grid-cols-[3fr_2fr] sm:px-12 sm:py-16">
           <div>
             <h1 className="font-display text-5xl leading-none sm:text-6xl lg:text-7xl">
@@ -34,19 +39,26 @@ export default function Home() {
             <p className="mt-4 max-w-sm text-lg">Lowkey your new personality trait. Highkey your dinner.</p>
             <Link
               href="/menu"
-              className="mt-6 inline-block rounded-full bg-brand px-7 py-3 font-semibold text-white hover:bg-brand-dark"
+              className="pressable mt-6 inline-block rounded-full bg-brand px-7 py-3 font-bold text-white hover:bg-brand-dark"
             >
               Say less, Order Now
             </Link>
           </div>
-          <img src="/logo.svg" alt="" className="mx-auto w-44 -rotate-6 sm:w-full sm:max-w-72" />
+          <div className="relative mx-auto w-44 sm:w-full sm:max-w-72">
+            <img src="/logo.svg" alt="" className="w-full -rotate-6" />
+            {heroItem && (
+              <Link
+                href={`/menu/${heroItem.id}`}
+                className="pressable absolute -bottom-3 -right-6 rotate-6 rounded-2xl bg-white px-4 py-2 text-center sm:-right-2"
+              >
+                <span className="block text-xs font-semibold">{heroItem.name}</span>
+                <span className="block font-display text-2xl leading-tight text-brand">{formatPrice(heroItem.price)}</span>
+              </Link>
+            )}
+          </div>
         </div>
         {/* Real business rules only: no invented claims or fake reviews. */}
-        <ul className="flex flex-wrap justify-center gap-x-8 gap-y-1 bg-ink px-6 py-3 text-sm font-medium text-cream">
-          <li>Free delivery from ₹500</li>
-          <li>Cash on Delivery</li>
-          <li>Live order tracking</li>
-        </ul>
+        <Ticker phrases={["Free delivery from ₹500", "Cash on delivery, no stress", "Stalk your order live"]} />
       </section>
 
       <section>

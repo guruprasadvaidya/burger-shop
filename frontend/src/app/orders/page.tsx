@@ -57,7 +57,7 @@ function OrdersContent() {
         {data.items.map((o) => (
           <li key={o.id}>
             <Link href={`/orders/${o.id}`}
-              className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-stone-200 bg-white p-4 hover:border-brand">
+              className="flex flex-wrap items-center justify-between gap-3 rounded-3xl bg-white shadow-soft p-4 transition hover:shadow-lift">
               <div>
                 <p className="font-mono font-semibold">{o.order_number}</p>
                 <p className="text-sm text-stone-500">

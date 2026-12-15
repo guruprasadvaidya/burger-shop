@@ -20,9 +20,9 @@ export default function FoodImage({ src, alt, category, className = "", dimmed =
       <div
         role="img"
         aria-label={alt}
-        className={`flex items-center justify-center leading-none ${tile} ${base}`}
+        className={`flex items-center justify-center bg-[radial-gradient(circle,rgb(255_255_255/0.75),transparent_65%)] leading-none ${tile} ${base}`}
       >
-        {emoji}
+        <span className="transition duration-300 group-hover:-rotate-6 group-hover:scale-110">{emoji}</span>
       </div>
     );
   }
