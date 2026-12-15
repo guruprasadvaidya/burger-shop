@@ -73,7 +73,7 @@ export default function MenuPage() {
       <input
         type="search"
         aria-label="Search the menu"
-        placeholder="What are we craving?"
+        placeholder="Feed the craving..."
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
         className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard sm:max-w-sm"
