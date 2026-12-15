@@ -32,8 +32,8 @@ Each step: build → explain → check questions → test → log → commit (on
 | F-09 | Guards, 403 page, loading/error/empty states, responsive pass | §7.13 | Done |
 | F-10 | Submission hygiene: remove console.logs (B-7), README, `.env.example`, lint | §11, §16 | Done |
 | F-11 | Deploy: GitHub → hosted Postgres → Render backend → Vercel frontend; verify the full flow live | §15 | Verified |
-| F-12 | Bonus: Docker Compose for Postgres (auto-loads schema + seed) | §15 | Next |
-| F-13 | Bonus: Jest unit tests for `calculateTotals` and status transitions | §15 | Pending |
+| F-12 | Bonus: Docker Compose for Postgres (auto-loads schema + seed) | §15 | Verified |
+| F-13 | Bonus: Jest unit tests for `calculateTotals` and status transitions | §15 | Next |
 
 ---
 
@@ -57,6 +57,12 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 ---
 
 ## Task log
+
+### F-12 — Docker Compose for Postgres  (2026-12-15, guided: written and run by the user)
+- **Files:** root `docker-compose.yml`: `postgres:18`, dev-only credentials, port `127.0.0.1:5433:5432` (5433 avoids the Windows Postgres on 5432; `127.0.0.1` keeps it off the LAN), named volume `pgdata`, `schema.sql` / `seed.sql` mounted read-only into `/docker-entrypoint-initdb.d/` as `01-` / `02-`.
+- **Status: Verified.** Logs showed both init scripts run (9 tables, 5 indexes, 4 + 12 + 1 rows); `psql` inside the container returned seed items; backend with `DATABASE_URL` → `:5433` served the menu (`total: 12`); admin login from the browser → empty orders dashboard (the old DB has orders, so this proves the switch); wrong password → "Invalid credentials".
+- **Debugging story:** the dashboard first showed old orders. Hypotheses: `.env` not saved / server not restarted / code reads other vars. Evidence: code reads only `DATABASE_URL`; `.env` pointed to 5433; the process on port 8000 started before `.env` was saved, and a forgotten backend from the previous day still held the port. The new server printed "Server is running" anyway (B-13). Fix: stop the old process, restart. Lessons: `dotenv` is read once at startup; "12 items" could not distinguish the two DBs (a weak test); a success log that ignores errors is not evidence.
+- **How to explain this:** "An image is the packaged software, a container is a running copy, and a volume keeps the data outside the container. The init scripts run only when the volume is empty, so `docker compose up` gives any developer the same Postgres version and the same seed data with one command."
 
 ### F-10 — Submission hygiene  (2026-12-15)
 - **Done:** removed debug `console.log`s from `getOrder` and the commented debug block in `order.service.ts`; deleted `test-prisma.ts` (B-7). Added `backend/.env.example` and `frontend/.env.example` (placeholders only; `.gitignore` allows `!.env.example`). Wrote the root `README.md`: live links, features, architecture, key decisions, "Why snapshots?", local setup + seed, env table, API list, business rules, limitations.

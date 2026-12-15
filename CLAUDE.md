@@ -217,6 +217,7 @@ smallest fix → **get my explicit approval before editing** → test → separa
 | B-10 | No rate limit, no `helmet`, JWT not revocable | Production hardening | Out of scope today |
 | B-11 | Concurrent duplicate signup → 500 (race) | Rare | Learning topic |
 | B-12 | `is_featured` not settable through the API | Admin can't toggle featured | Accepted (PRD's admin form omits it) |
+| B-13 | `app.listen` callback ignores its error argument, so "Server is running" prints even on `EADDRINUSE` | Misleading dev log (cost a debug cycle on 2026-12-15) | Cleanup candidate: `(err) => { if (err) throw err; … }` |
 
 ---
 
