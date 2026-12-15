@@ -106,7 +106,7 @@ function CheckoutContent() {
       router.replace(`/orders/${order.id}/success`);
     } catch (err) {
       // e.g. "Minimum order value is ₹100", "Cheese Burger is currently unavailable"
-      setServerError(err instanceof ApiError ? err.message : "Could not place the order");
+      setServerError(err instanceof ApiError ? err.message : "Your order didn't go through. Try again.");
       setPlacing(false);
     }
   }
@@ -118,15 +118,16 @@ function CheckoutContent() {
   if (cart.items.length === 0) {
     return (
       <div className="py-16 text-center">
-        <h1 className="text-xl font-bold">Your cart is empty</h1>
-        <Link href="/menu" className="mt-4 inline-block text-sm font-medium text-orange-600">Browse the menu →</Link>
+        <h1 className="font-display text-3xl">Nothing to check out yet</h1>
+        <p className="mt-1 text-stone-600">Your cart is empty.</p>
+        <Link href="/menu" className="mt-4 inline-block text-sm font-medium text-brand">Browse the menu →</Link>
       </div>
     );
   }
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Checkout</h1>
+      <h1 className="font-display text-3xl">Checkout</h1>
       <ErrorBox message={serverError} />
 
       <div className="grid gap-6 lg:grid-cols-3">
@@ -136,7 +137,7 @@ function CheckoutContent() {
 
           {addresses.map((a) => (
             <label key={a.id} className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm ${
-              selected === a.id ? "border-orange-500 bg-orange-50" : "border-stone-200"}`}>
+              selected === a.id ? "border-brand bg-cream" : "border-stone-200"}`}>
               <input type="radio" name="address" checked={selected === a.id} onChange={() => setSelected(a.id)} />
               <span>
                 <span className="font-medium">{a.full_name}</span> · {a.phone}
@@ -149,7 +150,7 @@ function CheckoutContent() {
 
           {addresses.length > 0 && (
             <label className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm ${
-              selected === "new" ? "border-orange-500 bg-orange-50" : "border-stone-200"}`}>
+              selected === "new" ? "border-brand bg-cream" : "border-stone-200"}`}>
               <input type="radio" name="address" checked={selected === "new"} onChange={() => setSelected("new")} />
               <span className="font-medium">Use a new address</span>
             </label>
@@ -175,8 +176,8 @@ function CheckoutContent() {
           <div className="flex flex-col gap-1">
             <label htmlFor="note" className="text-sm font-medium text-stone-700">Note to restaurant (optional)</label>
             <textarea id="note" rows={2} value={note} onChange={(e) => setNote(e.target.value)}
-              placeholder="e.g. Less spicy, ring the bell"
-              className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-orange-300" />
+              placeholder="e.g. Less spicy. Don't ring the bell, the dog will lose it"
+              className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard" />
           </div>
         </section>
 
@@ -196,7 +197,7 @@ function CheckoutContent() {
             Payment: <span className="font-medium">Cash on Delivery</span>
           </div>
           <Button onClick={placeOrder} disabled={placing}>
-            {placing ? "Placing order..." : `Place Order · ${formatPrice(cart.total)}`}
+            {placing ? "Locking it in..." : `Place Order · ${formatPrice(cart.total)}`}
           </Button>
         </aside>
       </div>

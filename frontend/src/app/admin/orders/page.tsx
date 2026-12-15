@@ -66,7 +66,7 @@ function AdminOrdersContent() {
         <div className="flex rounded-lg border border-stone-300 bg-white p-1">
           {(["active", "completed", "all"] as Tab[]).map((t) => (
             <button key={t} onClick={() => changeTab(t)}
-              className={`rounded-md px-4 py-1.5 text-sm font-medium capitalize ${tab === t ? "bg-orange-600 text-white" : "text-stone-700 hover:bg-stone-100"}`}>
+              className={`rounded-md px-4 py-1.5 text-sm font-medium capitalize ${tab === t ? "bg-brand text-white" : "text-stone-700 hover:bg-stone-100"}`}>
               {t}
             </button>
           ))}
@@ -112,7 +112,7 @@ function AdminOrdersContent() {
               <tbody>
                 {data.items.map((o) => (
                   <tr key={o.id} onClick={() => router.push(`/admin/orders/${o.id}`)}
-                    className="cursor-pointer border-b border-stone-100 last:border-0 hover:bg-orange-50">
+                    className="cursor-pointer border-b border-stone-100 last:border-0 hover:bg-cream">
                     <td className="px-4 py-3 font-mono font-medium">{o.order_number}</td>
                     <td className="px-4 py-3">{o.users.name}</td>
                     <td className="px-4 py-3">{o.users.phone}</td>

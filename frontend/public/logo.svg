@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
+  <!-- bottom bun -->
+  <path d="M9 49h46v2a8 8 0 0 1-8 8H17a8 8 0 0 1-8-8z" fill="#F2A02B"/>
+  <!-- patty -->
+  <rect x="6" y="40" width="52" height="10" rx="5" fill="#4A2413"/>
+  <!-- cheese, with a drip -->
+  <path d="M8 37h48l-9 4-5 6-6-6H14z" fill="#FFD84D"/>
+  <!-- lettuce -->
+  <path d="M5 35c0-2 2-3 4-3h46c2 0 4 1 4 3s-2 4-5 4-4-2-7-2-4 2-7 2-4-2-8-2-4 2-7 2-4-2-7-2-4 2-7 2-6-2-6-4z" fill="#5FAE3C"/>
+  <!-- top bun -->
+  <path d="M8 33C6 15 18 5 32 5s26 10 24 28z" fill="#F2A02B"/>
+  <g fill="#FFF0CC">
+    <ellipse cx="25" cy="10.500" rx="2.200" ry="1.300" transform="rotate(-20 25 10.500)"/>
+    <ellipse cx="34" cy="9" rx="2.200" ry="1.300"/>
+    <ellipse cx="43" cy="12.500" rx="2.200" ry="1.300" transform="rotate(28 43 12.500)"/>
+  </g>
+  <!-- face: open eye, wink, smirk -->
+  <circle cx="23" cy="20" r="3" fill="#241510"/>
+  <g fill="none" stroke="#241510" stroke-width="2.800" stroke-linecap="round">
+    <path d="M37 21c2-3 6-3 8 0"/>
+    <path d="M27 26c3 3.500 9 3.500 12-.500"/>
+  </g>
+</svg>

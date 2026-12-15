@@ -24,3 +24,12 @@ export const STATUS_LABEL: Record<OrderStatus, string> = {
   DELIVERED: "Delivered",
   CANCELLED: "Cancelled",
 };
+
+// Customer-facing line under the timeline. STATUS_LABEL stays plain because the admin uses it too.
+export const STATUS_VIBE: Record<OrderStatus, string> = {
+  PLACED: "Order's in. The kitchen has been summoned.",
+  PREPARING: "We're cooking. Literally.",
+  OUT_FOR_DELIVERY: "Food's en route. Keep your phone close.",
+  DELIVERED: "It has landed. Go off.",
+  CANCELLED: "It's so over. Until you're hungry again.",
+};

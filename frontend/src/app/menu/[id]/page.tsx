@@ -22,7 +22,7 @@ export default function MenuItemPage() {
       .then(setItem)
       .catch((err) =>
         // 404 "menu item not found", or 400 for a non-numeric id
-        setError(err instanceof ApiError && err.status !== 0 ? "This item doesn't exist." : "Could not load item"),
+        setError(err instanceof ApiError && err.status !== 0 ? "This item doesn't exist. We checked twice." : "Couldn't load this one. Refresh and try again."),
       );
   }, [id]);
 
@@ -30,7 +30,7 @@ export default function MenuItemPage() {
     return (
       <div className="flex flex-col gap-3">
         <ErrorBox message={error} />
-        <Link href="/menu" className="text-sm font-medium text-orange-600">← Back to menu</Link>
+        <Link href="/menu" className="text-sm font-medium text-brand">← Back to menu</Link>
       </div>
     );
   }
@@ -38,12 +38,12 @@ export default function MenuItemPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/menu" className="text-sm font-medium text-orange-600">← Back to menu</Link>
+      <Link href="/menu" className="text-sm font-medium text-brand">← Back to menu</Link>
       <div className="grid gap-6 overflow-hidden rounded-2xl border border-stone-200 bg-white md:grid-cols-2">
-        <FoodImage src={item.image_url} alt={item.name} className="h-64 md:h-full" dimmed={!item.is_available} />
+        <FoodImage src={item.image_url} alt={item.name} className="h-64 text-9xl md:h-full md:min-h-96" dimmed={!item.is_available} />
         <div className="flex flex-col gap-4 p-6">
           <div className="flex items-start justify-between gap-3">
-            <h1 className="text-2xl font-bold">{item.name}</h1>
+            <h1 className="font-display text-3xl">{item.name}</h1>
             <VegBadge isVeg={item.is_veg} />
           </div>
           {item.description && <p className="text-stone-600">{item.description}</p>}
