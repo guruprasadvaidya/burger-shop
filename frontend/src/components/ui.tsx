@@ -32,13 +32,13 @@ type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 export function Button({ variant = "primary", className = "", ...props }: ButtonProps) {
   const styles = {
     primary: "bg-brand text-white hover:bg-brand-dark",
-    secondary: "border border-stone-300 bg-white text-stone-800 hover:bg-stone-100",
-    danger: "border border-red-600 bg-white text-red-700 hover:bg-red-50",
+    secondary: "border border-stone-200 bg-white text-stone-800 hover:bg-stone-100",
+    danger: "border border-red-200 bg-white text-red-700 hover:bg-red-50",
   }[variant];
   return (
     <button
       {...props}
-      className={`rounded-md px-4 py-2 text-sm font-medium transition disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+      className={`pressable rounded-full px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
     />
   );
 }

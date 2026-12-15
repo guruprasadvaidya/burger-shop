@@ -132,7 +132,7 @@ function CheckoutContent() {
 
       <div className="grid gap-6 lg:grid-cols-3">
         {/* Left: delivery address */}
-        <section className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-5 lg:col-span-2">
+        <section className="flex flex-col gap-4 rounded-3xl bg-white shadow-soft p-5 lg:col-span-2">
           <h2 className="font-bold">Delivery address</h2>
 
           {addresses.map((a) => (
@@ -182,7 +182,7 @@ function CheckoutContent() {
         </section>
 
         {/* Right: read-only summary + payment */}
-        <aside className="flex h-fit flex-col gap-4 rounded-xl border border-stone-200 bg-white p-5">
+        <aside className="flex h-fit flex-col gap-4 rounded-3xl bg-white shadow-soft p-5">
           <h2 className="font-bold">Order summary</h2>
           <ul className="flex flex-col gap-1 text-sm">
             {cart.items.map((i) => (

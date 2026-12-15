@@ -76,7 +76,7 @@ export default function MenuPage() {
         placeholder="Feed the craving..."
         value={searchInput}
         onChange={(e) => setSearchInput(e.target.value)}
-        className="w-full rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard sm:max-w-sm"
+        className="w-full rounded-full border border-stone-200 bg-white px-5 py-2.5 text-sm shadow-soft outline-none focus:ring-2 focus:ring-mustard sm:max-w-sm"
       />
 
       <div className="flex flex-wrap gap-2">
@@ -84,8 +84,8 @@ export default function MenuPage() {
           <button
             key={c.id}
             onClick={() => selectCategory(c.name)}
-            className={`rounded-full px-4 py-1.5 text-sm font-medium ${
-              category === c.name ? "bg-brand text-white" : "border border-stone-300 bg-white hover:bg-stone-100"
+            className={`rounded-full px-4 shadow-soft transition py-1.5 text-sm font-medium ${
+              category === c.name ? "bg-brand text-white" : "bg-white hover:bg-stone-100"
             }`}
           >
             {c.name || "All"}

@@ -40,7 +40,7 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="mx-auto max-w-sm rounded-xl border border-stone-200 bg-white p-6 shadow-sm">
+    <div className="mx-auto max-w-sm rounded-3xl bg-white shadow-soft p-6">
       <h1 className="font-display text-3xl">Oh, you&apos;re back</h1>
       <p className="mb-5 mt-1 text-sm text-stone-600">Log in. The burgers missed you, ngl.</p>
       <form onSubmit={handleSubmit} noValidate className="flex flex-col gap-4">

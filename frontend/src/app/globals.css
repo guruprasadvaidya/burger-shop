@@ -8,11 +8,44 @@
   --color-mustard: #ffc42e;
   --color-cream: #fff6e3;
   --color-ink: #241510;
+  --color-canvas: #fffbf4;
+
+  /* Warm brown shadows instead of grey ones, so they match the palette. */
+  --shadow-soft: 0 1px 2px rgb(74 40 16 / 0.06), 0 6px 20px rgb(74 40 16 / 0.07);
+  --shadow-lift: 0 2px 4px rgb(74 40 16 / 0.06), 0 16px 36px rgb(74 40 16 / 0.14);
+
+  --animate-ticker: ticker 24s linear infinite;
+  @keyframes ticker {
+    to {
+      /* The track holds two identical halves, so moving by one half loops without a jump. */
+      transform: translateX(-50%);
+    }
+  }
 }
 
 @theme inline {
   --font-sans: var(--font-geist-sans);
   --font-display: var(--font-bagel);
+}
+
+/* Shared button feel: a soft shadow, a small lift on hover and a small squeeze when pressed. */
+@utility pressable {
+  box-shadow: var(--shadow-soft);
+  transition: transform 150ms, box-shadow 150ms, background-color 150ms;
+
+  @media (hover: hover) {
+    &:hover {
+      transform: translateY(-1px);
+      box-shadow: var(--shadow-lift);
+    }
+  }
+  &:active {
+    transform: scale(0.97);
+  }
+  &:disabled {
+    transform: none;
+    box-shadow: none;
+  }
 }
 
 body {
