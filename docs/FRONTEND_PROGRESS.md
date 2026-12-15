@@ -34,6 +34,7 @@ Each step: build → explain → check questions → test → log → commit (on
 | F-11 | Deploy: GitHub → hosted Postgres → Render backend → Vercel frontend; verify the full flow live | §15 | Verified |
 | F-12 | Bonus: Docker Compose for Postgres (auto-loads schema + seed) | §15 | Verified |
 | F-13 | Bonus: Jest unit tests for `calculateTotals` and status transitions | §15 | Next |
+| F-14 | Rebrand to BUNZO, Gen Z copy, logo, item emoji, mobile bottom nav | §7 | Verified locally, not deployed |
 
 ---
 
@@ -57,6 +58,18 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 ---
 
 ## Task log
+
+### F-14 — Rebrand to BUNZO + mobile navigation  (2026-12-15)
+- **Decisions (user):** name **BUNZO** (trademark and domain not checked), full Gen Z voice, winking-bun logo, matching emoji for items without a photo. Button labels named in the PRD (Order Now, Add to Cart, Place Order, Track Order…) and all validation errors stay plain.
+- **Files:** `globals.css` (brand colour tokens), `layout.tsx` (Bagel Fat One display font, title, icons), `Navbar.tsx` (one link list, two layouts: header on wide screens, fixed bottom tabs on phones), `lib/foodEmoji.ts` + `FoodImage.tsx` (emoji per item), `public/logo.svg`, `public/apple-icon.png`, `cart/page.tsx` (rows wrap on phones), and copy on all customer pages. The default Next.js `favicon.ico` was removed. No backend change.
+- **Why the old mobile nav stacked:** the links sat in a `flex-1 flex-wrap` box between the logo and the auth buttons. On a phone that box shrank to the width of one link, so Cart wrapped under Menu.
+- **Status: Verified locally** (production build, local backend + DB, headless Chrome at 320, 360 and 1280 px): signup, cart, checkout page, order, tracking, cancel; wrong login → 401; Sold Out state; admin nav. `tsc`, lint and `next build` passed. **Not yet checked:** a real phone, and the live site (not deployed).
+- **Debugging lesson:** the running dev server served stale CSS, so brand-coloured buttons were invisible although `tsc` and lint passed. A clean production build contained the right CSS, which separated "my code is wrong" from "the server is stale". Restarting did **not** fix it, because the cache is on disk (`.next/dev`); changing `globals.css` forced a recompile. If it returns: stop the server, delete `frontend/.next/dev`, start again.
+- **Incident: every API call returned 500 (2026-12-15).** A Jest test had been pasted into `cart.utils.ts`, with `calculateTotals` commented out. The services import it, so the backend crashed at startup while `tsx watch` stayed open and looked alive. Fix: restored the function from git and moved the test to `cart.utils.jest.test.ts`. Lesson: a plain-text 500 from port 3000 means Express was never reached, so read the backend terminal first.
+- **Found, not fixed (B-14, needs approval):** two simultaneous first `GET /cart` calls for a new user → one returns 500 (`P2002` on `carts.user_id`), because `getCart` upserts the cart row. The cart page can then show an error or stay on loading until a reload. Normal signup lands on `/menu`, which makes one call, so it is rare.
+- **Revised after user review:** one emoji per item, shown larger. The earlier pairs (e.g. burger + chilli) looked cluttered. Combos use a burger on a mustard tile.
+- **Known limit:** `GET /cart` and `GET /menu/items/:id` don't return the category, so those pages pick the emoji from the name only. An item with an unusual name shows 🍽️ there.
+- **How to explain this:** "Colours are theme tokens, so a rebrand changes one file instead of every component. The nav has one list of links rendered in two layouts, so they can't drift apart. Emoji are derived from the item name on the client because the database has no food-type field; a real photo always wins."
 
 ### F-12 — Docker Compose for Postgres  (2026-12-15, guided: written and run by the user)
 - **Files:** root `docker-compose.yml`: `postgres:18`, dev-only credentials, port `127.0.0.1:5433:5432` (5433 avoids the Windows Postgres on 5432; `127.0.0.1` keeps it off the LAN), named volume `pgdata`, `schema.sql` / `seed.sql` mounted read-only into `/docker-entrypoint-initdb.d/` as `01-` / `02-`.
