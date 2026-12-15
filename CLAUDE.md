@@ -112,7 +112,7 @@ because `router.use(authenticate)` returns 401 for any path under that router.)
 | Backend dev server | `backend/` → `npm run dev` (port from `.env`, currently 8000) |
 | Backend type-check | `backend/` → `npx tsc --noEmit` |
 | Backend build | `backend/` → `npm run build` |
-| Backend totals test | `backend/` → `npx tsx src/utils/cart.utils.test.ts` |
+| Backend unit tests (Jest) | `backend/` → `npm test` |
 | Prisma client generate | `backend/` → `npx prisma generate` (→ `src/generated/prisma`, gitignored) |
 | Frontend dev server | `frontend/` → `npm run dev` (port 3000) |
 | Frontend type-check | `frontend/` → `npx tsc --noEmit` |

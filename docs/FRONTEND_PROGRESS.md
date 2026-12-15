@@ -33,7 +33,7 @@ Each step: build → explain → check questions → test → log → commit (on
 | F-10 | Submission hygiene: remove console.logs (B-7), README, `.env.example`, lint | §11, §16 | Done |
 | F-11 | Deploy: GitHub → hosted Postgres → Render backend → Vercel frontend; verify the full flow live | §15 | Verified |
 | F-12 | Bonus: Docker Compose for Postgres (auto-loads schema + seed) | §15 | Verified |
-| F-13 | Bonus: Jest unit tests for `calculateTotals` and status transitions | §15 | Next |
+| F-13 | Bonus: Jest unit tests for `calculateTotals` and status transitions | §15 | Tested |
 | F-14 | Rebrand to BUNZO, Gen Z copy, logo, item emoji, mobile bottom nav | §7 | Verified locally, not deployed |
 
 ---
@@ -58,6 +58,14 @@ Resolved on 2026-12-14. Full rationale is in CLAUDE.md §8 (D-1…D-9).
 ---
 
 ## Task log
+
+### F-13 — Jest unit tests  (2026-12-15)
+- **Files:** `backend/jest.config.js`, `cart.utils.test.ts` (delivery fee edges, tax rounding, totals, invalid input), `order-status.utils.test.ts` (all 25 status pairs, unknown status, HTTP 400). Run with `npm test` in `backend/`.
+- **Who wrote what:** the user did the setup, the ₹500 and ₹499.99 tests and the first deliberate break. Claude wrote the rest at the user's request.
+- **Setup:** `@swc/jest`, not `ts-jest`, because `ts-jest` requires TypeScript below 7. No ESM flags needed. SWC does not check types, so `npx tsc --noEmit` is still needed.
+- **Status: Tested.** 40 tests and `tsc` passed. Six bugs planted one at a time in a throwaway copy each made at least one test fail. Services, routes and the database have no automated tests.
+- **Lesson:** a test named "charges ₹30 at ₹499.99" passed while checking ₹529. Jest checks the code, not the name.
+- **How to explain this:** "I unit-tested the pure functions where a bug costs money or breaks an order. I test at the limits, and I take expected values from the requirements, not from the code's output."
 
 ### F-14 — Rebrand to BUNZO + mobile navigation  (2026-12-15)
 - **Decisions (user):** name **BUNZO** (trademark and domain not checked), full Gen Z voice, winking-bun logo, matching emoji for items without a photo. Button labels named in the PRD (Order Now, Add to Cart, Place Order, Track Order…) and all validation errors stay plain.
