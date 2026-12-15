@@ -142,7 +142,7 @@ Open http://localhost:3000.
 ### Tests
 ```bash
 cd backend
-npx tsx src/utils/cart.utils.test.ts   # price calculation: delivery fee threshold, 5% tax rounding
+npm test   # Jest: price calculation and order status transitions
 ```
 
 ---
