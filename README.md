@@ -84,9 +84,21 @@ with a global error handler that never leaks stack traces.
 
 ### Prerequisites
 - Node.js 22+
-- PostgreSQL 16+ (with `psql`)
+- Docker Desktop, **or** PostgreSQL 16+ (with `psql`)
 
 ### 1. Database
+
+**Option A: Docker (recommended).** Starts Postgres 18 on `localhost:5433` and loads the schema and seed data on first start.
+```bash
+docker compose up -d
+```
+Use this value in `backend/.env` (step 2):
+```
+DATABASE_URL=postgresql://postgres:postgres@localhost:5433/burger_shop
+```
+To reset to fresh seed data, run `docker compose down -v` (**deletes all data in this database**), then `docker compose up -d`.
+
+**Option B: local PostgreSQL**
 ```bash
 createdb burger_shop
 psql -d burger_shop -f backend/src/db/schema.sql   # tables, constraints, indexes
