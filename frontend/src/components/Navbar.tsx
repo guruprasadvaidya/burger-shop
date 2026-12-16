@@ -1,10 +1,12 @@
 /* eslint-disable @next/next/no-img-element */
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "@/context/CartContext";
+import ConfirmDialog from "./ConfirmDialog";
 
 type NavLink = { href: string; label: string; icon: keyof typeof ICONS; badge?: number };
 
@@ -48,9 +50,27 @@ export default function Navbar() {
   const router = useRouter();
   const pathname = usePathname();
 
+  const [confirmingLogout, setConfirmingLogout] = useState(false);
+  const [loggingOut, setLoggingOut] = useState(false);
+  const [logoutError, setLogoutError] = useState("");
+
+  function askLogout() {
+    setLogoutError("");
+    setConfirmingLogout(true);
+  }
+
   async function handleLogout() {
-    await logout();
-    router.push("/");
+    setLogoutError("");
+    setLoggingOut(true);
+    try {
+      await logout();
+      setConfirmingLogout(false);
+      router.push("/");
+    } catch {
+      setLogoutError("Couldn't log you out. You're still logged in, so please try again.");
+    } finally {
+      setLoggingOut(false);
+    }
   }
 
   const links = linksFor(user?.role, itemCount);
@@ -61,10 +81,10 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-stone-200/70 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-6 px-4 py-2.5">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:gap-6">
           <Link
             href={user?.role === "ADMIN" ? "/admin/orders" : "/"}
-            className="flex items-center gap-2 font-display text-2xl text-brand"
+            className="flex items-center gap-2 font-display text-xl text-brand sm:text-2xl"
           >
             <img src="/logo.svg" alt="" className="h-9 w-9" />
             BUNZO
@@ -91,7 +111,7 @@ export default function Navbar() {
                 <>
                   <span className="hidden max-w-40 truncate text-stone-600 sm:block">Hi, {user.name.split(" ")[0]}</span>
                   <button
-                    onClick={handleLogout}
+                    onClick={askLogout}
                     className="pressable rounded-full border border-stone-200 bg-white px-4 py-1.5 font-medium"
                   >
                     Logout
@@ -132,6 +152,19 @@ export default function Navbar() {
           </Link>
         ))}
       </nav>
+
+      {confirmingLogout && (
+        <ConfirmDialog
+          title="Leaving already?"
+          message={user?.role === "CUSTOMER" ? "Are you sure you want to log out? Your cart will be here when you're back." : "Are you sure you want to log out?"}
+          confirmLabel={loggingOut ? "Logging out..." : "Log out"}
+          cancelLabel="Stay"
+          busy={loggingOut}
+          error={logoutError}
+          onConfirm={handleLogout}
+          onCancel={() => setConfirmingLogout(false)}
+        />
+      )}
     </>
   );
 }
