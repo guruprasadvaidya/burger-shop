@@ -1,6 +1,6 @@
 @import "tailwindcss";
 
-/* BUNZO brand tokens (Retro Soft palette). Tailwind turns each --color-x into bg-x / text-x / border-x,
+/* BUNZO brand tokens: Retro Soft palette. Tailwind turns each --color-x into bg-x / text-x / border-x,
    so a rebrand means editing these lines, not every component. */
 @theme {
   --color-brand: #b3202a;
@@ -45,6 +45,21 @@
   background: repeating-conic-gradient(var(--color-brand) 0 25%, #fffaf0 0 50%) 0 0 / 24px 24px;
 }
 
+/* A row that scrolls sideways by touch, without a visible scrollbar. */
+@utility scroll-row {
+  overflow-x: auto;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* Side padding that also clears the notch when a phone is held sideways. */
+@utility px-safe {
+  padding-left: max(1rem, env(safe-area-inset-left));
+  padding-right: max(1rem, env(safe-area-inset-right));
+}
+
 /* Shared button feel: a soft shadow, a small lift on hover and a small squeeze when pressed. */
 @utility pressable {
   box-shadow: var(--shadow-soft);
@@ -65,6 +80,29 @@
   }
 }
 
+/* Phones and tablets. Unlayered on purpose, so it beats text-sm on the element itself:
+   iOS Safari zooms the whole page when you focus a field with text under 16px. */
+@media (pointer: coarse) {
+  input:not([type="checkbox"], [type="radio"]),
+  select,
+  textarea {
+    font-size: 16px;
+    min-height: 44px;
+  }
+  input[type="checkbox"],
+  input[type="radio"] {
+    width: 20px;
+    height: 20px;
+    flex-shrink: 0;
+  }
+}
+
+input[type="checkbox"],
+input[type="radio"] {
+  accent-color: var(--color-brand);
+}
+
 body {
+  -webkit-tap-highlight-color: transparent;
   font-family: var(--font-outfit), Arial, Helvetica, sans-serif;
 }

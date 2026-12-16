@@ -37,7 +37,7 @@ function SuccessContent() {
   const eta = new Date(new Date(order.created_at).getTime() + DELIVERY_MINUTES * 60_000);
 
   return (
-    <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-3xl bg-white shadow-soft p-8 text-center">
+    <div className="mx-auto flex max-w-md flex-col items-center gap-3 rounded-3xl bg-white shadow-soft p-6 sm:p-8 text-center">
       <p className="text-5xl">🎉</p>
       <h1 className="font-display text-4xl">We&apos;re so back</h1>
       <p className="font-medium">Your order is locked in. Thank you, fr.</p>
@@ -52,11 +52,11 @@ function SuccessContent() {
         </span>{" "}
         (about {DELIVERY_MINUTES} minutes)
       </p>
-      <div className="mt-3 flex gap-3">
-        <Link href={`/orders/${order.id}`} className="pressable rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white hover:bg-brand-dark">
+      <div className="mt-3 flex flex-wrap justify-center gap-3">
+        <Link href={`/orders/${order.id}`} className="pressable rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white pointer-coarse:py-3 hover:bg-brand-dark">
           Track Order
         </Link>
-        <Link href="/menu" className="pressable rounded-full border border-stone-200 bg-white px-5 py-2 text-sm font-semibold hover:bg-stone-100">
+        <Link href="/menu" className="pressable rounded-full border border-stone-200 bg-white px-5 py-2 text-sm font-semibold pointer-coarse:py-3 hover:bg-stone-100">
           Back to Menu
         </Link>
       </div>

@@ -30,7 +30,7 @@ export default function MenuItemPage() {
     return (
       <div className="flex flex-col gap-3">
         <ErrorBox message={error} />
-        <Link href="/menu" className="text-sm font-medium text-brand">← Back to menu</Link>
+        <Link href="/menu" className="self-start py-1 text-sm font-medium text-brand pointer-coarse:py-3 pointer-coarse:-my-1">← Back to menu</Link>
       </div>
     );
   }
@@ -38,12 +38,12 @@ export default function MenuItemPage() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/menu" className="text-sm font-medium text-brand">← Back to menu</Link>
+      <Link href="/menu" className="self-start py-1 text-sm font-medium text-brand pointer-coarse:py-3 pointer-coarse:-my-1">← Back to menu</Link>
       <div className="grid gap-6 overflow-hidden rounded-3xl bg-white shadow-soft md:grid-cols-2">
-        <FoodImage src={item.image_url} alt={item.name} className="h-72 md:h-full md:min-h-96" dimmed={!item.is_available} />
-        <div className="flex flex-col gap-4 p-6">
+        <FoodImage src={item.image_url} alt={item.name} className="h-64 sm:h-80 md:h-full md:min-h-96" dimmed={!item.is_available} />
+        <div className="flex flex-col gap-4 p-5 sm:p-6">
           <div className="flex items-start justify-between gap-3">
-            <h1 className="font-display text-3xl">{item.name}</h1>
+            <h1 className="font-display text-2xl sm:text-3xl">{item.name}</h1>
             <VegBadge isVeg={item.is_veg} />
           </div>
           {item.description && <p className="text-stone-600">{item.description}</p>}
@@ -53,11 +53,11 @@ export default function MenuItemPage() {
             <div className="flex items-center gap-3">
               <span className="text-sm font-medium">Quantity</span>
               {/* PRD §7.5: selector limited to 1–10 (backend also enforces the 10 max across repeat adds) */}
-              <div className="flex items-center rounded-md border border-stone-300">
-                <button className="px-3 py-1.5 disabled:opacity-40" disabled={quantity <= 1}
+              <div className="flex items-center rounded-full border border-stone-300">
+                <button className="h-9 w-10 text-lg disabled:opacity-40 pointer-coarse:size-11" disabled={quantity <= 1}
                   onClick={() => setQuantity(quantity - 1)} aria-label="Decrease quantity">−</button>
                 <span className="w-8 text-center">{quantity}</span>
-                <button className="px-3 py-1.5 disabled:opacity-40" disabled={quantity >= 10}
+                <button className="h-9 w-10 text-lg disabled:opacity-40 pointer-coarse:size-11" disabled={quantity >= 10}
                   onClick={() => setQuantity(quantity + 1)} aria-label="Increase quantity">+</button>
               </div>
             </div>

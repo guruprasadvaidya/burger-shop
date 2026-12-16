@@ -78,13 +78,39 @@ function AdminMenuContent() {
     });
   }
 
+  // Shared by the phone cards and the desktop table, so both always behave the same.
+  function availabilitySwitch(item: MenuItem) {
+    return (
+      <button
+        role="switch"
+        aria-checked={item.is_available}
+        aria-label={`Toggle availability of ${item.name}`}
+        disabled={busyId === item.id}
+        onClick={() => toggleAvailability(item)}
+        // The ::after adds an invisible 44px-tall touch area around the 24px switch.
+        className={`relative h-6 w-11 shrink-0 rounded-full transition after:absolute after:-inset-y-2.5 after:inset-x-0 disabled:opacity-50 ${item.is_available ? "bg-green-500" : "bg-stone-300"}`}
+      >
+        <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${item.is_available ? "left-5" : "left-0.5"}`} />
+      </button>
+    );
+  }
+
+  function rowButtons(item: MenuItem) {
+    return (
+      <>
+        <Button variant="secondary" disabled={busyId === item.id} onClick={() => setEditing(item)}>Edit</Button>
+        <Button variant="danger" disabled={busyId === item.id} onClick={() => deleteItem(item)}>Delete</Button>
+      </>
+    );
+  }
+
   if (loadError) return <ErrorBox message={loadError} />;
   if (!data) return <Spinner />;
 
   return (
     <div className="flex flex-col gap-4">
-      <div className="flex items-center justify-between">
-        <h1 className="text-2xl font-bold">Manage Menu</h1>
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <h1 className="font-display text-2xl sm:text-3xl">Manage Menu</h1>
         {editing === null && <Button onClick={() => setEditing("new")}>+ Add New Item</Button>}
       </div>
 
@@ -106,7 +132,29 @@ function AdminMenuContent() {
         />
       )}
 
-      <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+      {/* Phones: one card per item. A six-column table would need sideways scrolling. */}
+      <ul className="flex flex-col gap-3 md:hidden">
+        {data.items.map((item) => (
+          <li key={item.id} className="flex flex-col gap-3 rounded-3xl bg-white p-4 text-sm shadow-soft">
+            <div className="flex items-start justify-between gap-3">
+              <div className="min-w-0">
+                <p className="break-words text-base font-semibold">{item.name}</p>
+                <p className="text-stone-500">{item.categories.name} · {item.is_veg ? "Veg" : "Non-veg"}</p>
+              </div>
+              <span className="text-base font-bold">{formatPrice(item.price)}</span>
+            </div>
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <span className="flex items-center gap-2">
+                {availabilitySwitch(item)}
+                {item.is_available ? "Available" : "Sold out"}
+              </span>
+              <span className="flex gap-2">{rowButtons(item)}</span>
+            </div>
+          </li>
+        ))}
+      </ul>
+
+      <div className="hidden overflow-x-auto rounded-3xl bg-white shadow-soft md:block">
         <table className="w-full min-w-180 text-left text-sm">
           <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500">
             <tr>
@@ -126,23 +174,10 @@ function AdminMenuContent() {
                 <td className="px-4 py-3">{formatPrice(item.price)}</td>
                 <td className="px-4 py-3">{item.is_veg ? "Veg" : "Non-veg"}</td>
                 <td className="px-4 py-3">
-                  {/* Accessible toggle switch */}
-                  <button
-                    role="switch"
-                    aria-checked={item.is_available}
-                    aria-label={`Toggle availability of ${item.name}`}
-                    disabled={busyId === item.id}
-                    onClick={() => toggleAvailability(item)}
-                    className={`relative h-6 w-11 rounded-full transition disabled:opacity-50 ${item.is_available ? "bg-green-500" : "bg-stone-300"}`}
-                  >
-                    <span className={`absolute top-0.5 h-5 w-5 rounded-full bg-white shadow transition ${item.is_available ? "left-5" : "left-0.5"}`} />
-                  </button>
+                  {availabilitySwitch(item)}
                 </td>
                 <td className="px-4 py-3">
-                  <div className="flex justify-end gap-2">
-                    <Button variant="secondary" disabled={busyId === item.id} onClick={() => setEditing(item)}>Edit</Button>
-                    <Button variant="danger" disabled={busyId === item.id} onClick={() => deleteItem(item)}>Delete</Button>
-                  </div>
+                  <div className="flex justify-end gap-2">{rowButtons(item)}</div>
                 </td>
               </tr>
             ))}
@@ -246,7 +281,7 @@ function MenuItemForm({ item, categories, onCancel, onSaved }: FormProps) {
 
   return (
     <form ref={formRef} onSubmit={handleSubmit} noValidate
-      className="grid scroll-mt-20 gap-3 rounded-xl border border-mustard bg-white p-5 sm:grid-cols-2">
+      className="grid scroll-mt-20 gap-3 rounded-3xl border border-mustard bg-white p-5 sm:grid-cols-2">
       <h2 className="font-bold sm:col-span-2">{item ? `Edit: ${item.name}` : "Add new item"}</h2>
       <div className="sm:col-span-2"><ErrorBox message={serverError} /></div>
 
@@ -256,7 +291,7 @@ function MenuItemForm({ item, categories, onCancel, onSaved }: FormProps) {
       <div className="flex flex-col gap-1">
         <label htmlFor="categoryId" className="text-sm font-medium text-stone-700">Category</label>
         <select id="categoryId" name="categoryId" value={form.categoryId} onChange={update}
-          className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm">
+          className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm">
           {categories.map((c) => <option key={c.id} value={c.id}>{c.name}</option>)}
         </select>
         {errors.categoryId && <p className="text-xs text-red-600">{errors.categoryId}</p>}
@@ -266,7 +301,7 @@ function MenuItemForm({ item, categories, onCancel, onSaved }: FormProps) {
       <div className="flex flex-col gap-1 sm:col-span-2">
         <label htmlFor="description" className="text-sm font-medium text-stone-700">Description (optional)</label>
         <textarea id="description" name="description" rows={2} value={form.description} onChange={update}
-          className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard" />
+          className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard" />
       </div>
 
       <label className="flex items-center gap-2 text-sm">

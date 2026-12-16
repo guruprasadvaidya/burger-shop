@@ -16,7 +16,7 @@ export function Field({ label, error, id, ...inputProps }: FieldProps) {
         id={inputId}
         {...inputProps}
         aria-invalid={!!error}
-        className={`rounded-md border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard ${
+        className={`rounded-xl border bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard ${
           error ? "border-red-500" : "border-stone-300"
         }`}
       />
@@ -38,7 +38,7 @@ export function Button({ variant = "primary", className = "", ...props }: Button
   return (
     <button
       {...props}
-      className={`pressable rounded-full px-5 py-2 text-sm font-semibold disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
+      className={`pressable rounded-full px-5 py-2 text-sm font-semibold pointer-coarse:min-h-11 disabled:cursor-not-allowed disabled:opacity-50 ${styles} ${className}`}
     />
   );
 }

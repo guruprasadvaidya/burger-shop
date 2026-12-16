@@ -81,10 +81,10 @@ export default function Navbar() {
   return (
     <>
       <header className="sticky top-0 z-10 border-b border-stone-200/70 bg-white">
-        <div className="mx-auto flex max-w-6xl items-center gap-3 px-4 py-2.5 sm:gap-6">
+        <div className="mx-auto flex max-w-6xl items-center gap-3 px-safe py-2 sm:gap-6 sm:py-2.5">
           <Link
             href={user?.role === "ADMIN" ? "/admin/orders" : "/"}
-            className="flex items-center gap-2 font-display text-xl text-brand sm:text-2xl"
+            className="flex items-center gap-2 pointer-coarse:min-h-11 font-display text-xl text-brand sm:text-2xl"
           >
             <img src="/logo.svg" alt="" className="h-9 w-9" />
             BUNZO
@@ -96,7 +96,7 @@ export default function Navbar() {
                 key={l.href}
                 href={l.href}
                 aria-current={isActive(l.href) ? "page" : undefined}
-                className={`flex items-center gap-1 hover:text-brand ${isActive(l.href) ? "text-brand" : "text-stone-700"}`}
+                className={`flex items-center gap-1 hover:text-brand pointer-coarse:min-h-11 pointer-coarse:min-w-11 pointer-coarse:justify-center ${isActive(l.href) ? "text-brand" : "text-stone-700"}`}
               >
                 {l.label}
                 <Badge count={l.badge} />
@@ -112,15 +112,15 @@ export default function Navbar() {
                   <span className="hidden max-w-40 truncate text-stone-600 sm:block">Hi, {user.name.split(" ")[0]}</span>
                   <button
                     onClick={askLogout}
-                    className="pressable rounded-full border border-stone-200 bg-white px-4 py-1.5 font-medium"
+                    className="pressable rounded-full border border-stone-200 bg-white px-4 py-1.5 font-medium pointer-coarse:min-h-11"
                   >
                     Logout
                   </button>
                 </>
               ) : (
                 <>
-                  <Link href="/login" className="hover:text-brand">Login</Link>
-                  <Link href="/signup" className="pressable rounded-full bg-brand px-4 py-1.5 font-semibold text-white hover:bg-brand-dark">
+                  <Link href="/login" className="flex items-center px-1 hover:text-brand pointer-coarse:min-h-11">Login</Link>
+                  <Link href="/signup" className="pressable flex items-center rounded-full bg-brand px-4 py-1.5 pointer-coarse:min-h-11 font-semibold text-white hover:bg-brand-dark">
                     Sign up
                   </Link>
                 </>
@@ -132,7 +132,7 @@ export default function Navbar() {
 
       <nav
         aria-label="Main"
-        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-stone-200/70 bg-white sm:hidden"
+        className="fixed inset-x-0 bottom-0 z-10 flex border-t border-stone-200/70 bg-white pb-[env(safe-area-inset-bottom)] sm:hidden"
       >
         {links.map((l) => (
           <Link
