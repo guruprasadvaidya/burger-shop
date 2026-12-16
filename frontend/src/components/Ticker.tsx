@@ -13,7 +13,7 @@ export default function Ticker({ phrases }: { phrases: string[] }) {
       </ul>
       <div
         aria-hidden="true"
-        className="flex w-max animate-ticker whitespace-nowrap font-display text-lg uppercase tracking-wide hover:[animation-play-state:paused] motion-reduce:hidden"
+        className="flex w-max animate-ticker whitespace-nowrap text-lg font-extrabold uppercase tracking-wide hover:[animation-play-state:paused] motion-reduce:hidden"
       >
         {items.map((phrase, i) => (
           <span key={i} className="flex items-center">

@@ -86,7 +86,7 @@ function CartContent() {
         <ul className="flex flex-col gap-3 lg:col-span-2">
           {cart.items.map((item) => (
             <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl bg-white shadow-soft p-3">
-              <FoodImage src={item.image} alt={item.name} className="h-16 w-16! shrink-0 rounded-lg text-4xl" />
+              <FoodImage src={item.image} alt={item.name} className="h-16 w-16! shrink-0 rounded-2xl" />
               {/* On phones the name takes the rest of row 1 and the controls wrap to row 2. */}
               <div className="min-w-0 flex-1 basis-[calc(100%-6rem)] sm:basis-0">
                 <p className="font-medium">{item.name}</p>

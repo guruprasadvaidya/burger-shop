@@ -1,14 +1,26 @@
 @import "tailwindcss";
 
-/* BUNZO brand tokens. Tailwind turns each --color-x into bg-x / text-x / border-x,
+/* BUNZO brand tokens (Retro Soft palette). Tailwind turns each --color-x into bg-x / text-x / border-x,
    so a rebrand means editing these lines, not every component. */
 @theme {
-  --color-brand: #d93216;
-  --color-brand-dark: #ad2410;
-  --color-mustard: #ffc42e;
-  --color-cream: #fff6e3;
-  --color-ink: #241510;
-  --color-canvas: #fffbf4;
+  --color-brand: #b3202a;
+  --color-brand-dark: #8c1620;
+  --color-mustard: #ffc857;
+  --color-cream: #ffe9b8;
+  --color-blush: #ffc2cf;
+  --color-mint: #d9e8c4;
+  --color-ink: #3b1f1a;
+  --color-canvas: #fff6dd;
+
+  /* Tailwind's neutral greys, re-tinted to cocoa so text and borders match the palette. */
+  --color-stone-100: #fbeed6;
+  --color-stone-200: #f0dfc4;
+  --color-stone-300: #dcc5a8;
+  --color-stone-500: #7a6055;
+  --color-stone-600: #664a40;
+  --color-stone-700: #523730;
+  --color-stone-800: #452820;
+  --color-stone-900: #3b1f1a;
 
   /* Warm brown shadows instead of grey ones, so they match the palette. */
   --shadow-soft: 0 1px 2px rgb(74 40 16 / 0.06), 0 6px 20px rgb(74 40 16 / 0.07);
@@ -24,8 +36,13 @@
 }
 
 @theme inline {
-  --font-sans: var(--font-geist-sans);
-  --font-display: var(--font-bagel);
+  --font-sans: var(--font-outfit);
+  --font-display: var(--font-chango);
+}
+
+/* Diner floor strip. One conic gradient repeated, so there is no image to download. */
+@utility checkerboard {
+  background: repeating-conic-gradient(var(--color-brand) 0 25%, #fffaf0 0 50%) 0 0 / 24px 24px;
 }
 
 /* Shared button feel: a soft shadow, a small lift on hover and a small squeeze when pressed. */
@@ -49,5 +66,5 @@
 }
 
 body {
-  font-family: var(--font-geist-sans), Arial, Helvetica, sans-serif;
+  font-family: var(--font-outfit), Arial, Helvetica, sans-serif;
 }
