@@ -45,7 +45,7 @@ export default function AddToCartButton({ menuItemId, quantity = 1, available }:
 
   return (
     <div className="flex flex-col gap-1">
-      <Button onClick={handleClick} disabled={!available || status === "adding"}>
+      <Button className="px-3! sm:px-5!" onClick={handleClick} disabled={!available || status === "adding"}>
         {!available ? "Sold Out 💀" : status === "adding" ? "Securing..." : status === "added" ? "Secured ✓" : "Add to Cart"}
       </Button>
       {error && <p className="text-xs text-red-600">{error}</p>}

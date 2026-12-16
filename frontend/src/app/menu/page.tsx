@@ -67,12 +67,12 @@ export default function MenuPage() {
   return (
     <div className="flex flex-col gap-5">
       <section className="overflow-hidden rounded-4xl bg-blush text-ink shadow-soft">
-        <div className="flex items-center justify-between gap-2 px-6 sm:px-10">
-          <div className="py-8">
-            <h1 className="font-display text-3xl leading-tight text-brand sm:text-5xl">The menu ate</h1>
-            <p className="mt-2 text-lg">Now it&apos;s your turn.</p>
+        <div className="flex items-center justify-between gap-2 px-5 sm:px-10">
+          <div className="py-5 sm:py-8">
+            <h1 className="font-display text-2xl leading-tight text-brand sm:text-4xl lg:text-5xl">The menu ate</h1>
+            <p className="mt-1 sm:mt-2 sm:text-lg">Now it&apos;s your turn.</p>
           </div>
-          <img src="/food/combo_cheese.webp" alt="" className="-mr-3 w-36 shrink-0 sm:mr-0 sm:w-60" />
+          <img src="/food/combo_cheese.webp" alt="" className="-mr-3 w-32 shrink-0 sm:mr-0 sm:w-48 lg:w-60" />
         </div>
         <div aria-hidden="true" className="checkerboard h-6" />
       </section>
@@ -86,12 +86,14 @@ export default function MenuPage() {
         className="w-full rounded-full border border-stone-200 bg-white px-5 py-2.5 text-sm shadow-soft outline-none focus:ring-2 focus:ring-mustard sm:max-w-sm"
       />
 
-      <div className="flex flex-wrap gap-2">
+      {/* One swipeable row on phones. The negative margin lets it run to the screen edge. */}
+      <div className="scroll-row -mx-4 flex gap-2 px-4 pb-3 -mb-3 sm:mx-0 sm:flex-wrap sm:px-0">
         {[{ id: 0, name: "" }, ...categories].map((c) => (
           <button
             key={c.id}
             onClick={() => selectCategory(c.name)}
-            className={`rounded-full px-4 shadow-soft transition py-1.5 text-sm font-medium ${
+            aria-pressed={category === c.name}
+            className={`shrink-0 rounded-full px-4 pointer-coarse:min-h-11 shadow-soft transition py-1.5 text-sm font-medium ${
               category === c.name ? "bg-brand text-white" : "bg-white hover:bg-stone-100"
             }`}
           >
@@ -109,7 +111,7 @@ export default function MenuPage() {
       ) : (
         result?.data && (
           <>
-            <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid grid-cols-2 gap-3 sm:gap-4 md:grid-cols-3">
               {result.data.items.map((item) => (
                 <MenuItemCard key={item.id} item={item} />
               ))}

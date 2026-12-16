@@ -1,6 +1,7 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { api, ApiError } from "@/lib/api";
 import type { AdminOrderListItem, OrderStatus, Paginated } from "@/lib/types";
@@ -60,31 +61,31 @@ function AdminOrdersContent() {
 
   return (
     <div className="flex flex-col gap-4">
-      <h1 className="text-2xl font-bold">Orders</h1>
+      <h1 className="font-display text-3xl">Orders</h1>
 
       <div className="flex flex-wrap items-end gap-3">
-        <div className="flex rounded-lg border border-stone-300 bg-white p-1">
+        <div className="flex w-full rounded-full border border-stone-300 bg-white p-1 sm:w-auto">
           {(["active", "completed", "all"] as Tab[]).map((t) => (
             <button key={t} onClick={() => changeTab(t)}
-              className={`rounded-md px-4 py-1.5 text-sm font-medium capitalize ${tab === t ? "bg-brand text-white" : "text-stone-700 hover:bg-stone-100"}`}>
+              className={`flex-1 rounded-full px-4 py-1.5 text-sm font-medium capitalize pointer-coarse:min-h-11 ${tab === t ? "bg-brand text-white" : "text-stone-700 hover:bg-stone-100"}`}>
               {t}
             </button>
           ))}
         </div>
 
-        <label className="flex flex-col gap-1 text-xs font-medium text-stone-600">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-stone-600 sm:flex-none">
           Status
           <select value={status} onChange={(e) => { setStatus(e.target.value as OrderStatus | ""); setPage(1); }}
-            className="rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm">
+            className="w-full rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-sm">
             <option value="">All in tab</option>
             {TAB_STATUSES[tab].map((s) => <option key={s} value={s}>{STATUS_LABEL[s]}</option>)}
           </select>
         </label>
 
-        <label className="flex flex-col gap-1 text-xs font-medium text-stone-600">
+        <label className="flex min-w-0 flex-1 flex-col gap-1 text-xs font-medium text-stone-600 sm:flex-none">
           Date
           <input type="date" value={date} onChange={(e) => { setDate(e.target.value); setPage(1); }}
-            className="rounded-md border border-stone-300 bg-white px-2 py-1.5 text-sm" />
+            className="w-full rounded-xl border border-stone-300 bg-white px-2 py-1.5 text-sm" />
         </label>
         {date && <Button variant="secondary" onClick={() => setDate("")}>Clear date</Button>}
       </div>
@@ -97,7 +98,26 @@ function AdminOrdersContent() {
         <p className="py-10 text-center text-sm text-stone-500">No orders here.</p>
       ) : (
         <>
-          <div className="overflow-x-auto rounded-xl border border-stone-200 bg-white">
+          {/* Phones: one tappable card per order. A six-column table would need sideways scrolling. */}
+          <ul className="flex flex-col gap-3 md:hidden">
+            {data.items.map((o) => (
+              <li key={o.id}>
+                <Link href={`/admin/orders/${o.id}`} className="flex flex-col gap-2 rounded-3xl bg-white p-4 text-sm shadow-soft">
+                  <span className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="font-mono font-semibold">{o.order_number}</span>
+                    <StatusBadge status={o.status} />
+                  </span>
+                  <span className="break-words">{o.users.name} · {o.users.phone}</span>
+                  <span className="flex items-center justify-between gap-2">
+                    <span className="text-stone-500">{formatDateTime(o.created_at)}</span>
+                    <span className="text-base font-bold">{formatPrice(o.total)}</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+
+          <div className="hidden overflow-x-auto rounded-3xl bg-white shadow-soft md:block">
             <table className="w-full min-w-160 text-left text-sm">
               <thead className="border-b border-stone-200 bg-stone-50 text-xs uppercase text-stone-500">
                 <tr>

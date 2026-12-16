@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Chango, Outfit } from "next/font/google";
 import "./globals.css";
 import Providers from "./providers";
@@ -22,6 +22,13 @@ export const metadata: Metadata = {
   icons: { icon: "/logo.svg", apple: "/apple-icon.png" },
 };
 
+// "cover" lets the page reach the screen edges on notched phones. It also switches on the
+// env(safe-area-inset-*) values that the navbar and <main> use to stay clear of the notch and home bar.
+export const viewport: Viewport = {
+  viewportFit: "cover",
+  themeColor: "#ffffff",
+};
+
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${outfit.variable} ${chango.variable} h-full antialiased`}>
@@ -29,7 +36,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <Providers>
           <Navbar />
           {/* Extra bottom padding on phones so the fixed tab bar never covers content. */}
-          <main className="mx-auto w-full max-w-6xl flex-1 px-4 pb-24 pt-6 sm:pb-10">{children}</main>
+          <main className="mx-auto w-full max-w-6xl flex-1 px-safe pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] sm:pt-6 sm:pb-10">{children}</main>
         </Providers>
       </body>
     </html>

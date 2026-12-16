@@ -58,7 +58,7 @@ function AdminOrderDetailContent() {
     return (
       <div className="flex flex-col gap-3">
         <ErrorBox message={loadError} />
-        <Link href="/admin/orders" className="text-sm font-medium text-brand">← All orders</Link>
+        <Link href="/admin/orders" className="self-start py-1 text-sm font-medium text-brand pointer-coarse:py-3 pointer-coarse:-my-1">← All orders</Link>
       </div>
     );
   }
@@ -69,7 +69,7 @@ function AdminOrderDetailContent() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/admin/orders" className="text-sm font-medium text-brand">← All orders</Link>
+      <Link href="/admin/orders" className="self-start py-1 text-sm font-medium text-brand pointer-coarse:py-3 pointer-coarse:-my-1">← All orders</Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
@@ -79,7 +79,7 @@ function AdminOrderDetailContent() {
         <StatusBadge status={order.status} />
       </div>
 
-      <section className="flex flex-col gap-4 rounded-xl border border-stone-200 bg-white p-5">
+      <section className="flex flex-col gap-4 rounded-3xl bg-white p-5 shadow-soft">
         <StatusTimeline status={order.status} history={order.order_status_history} />
         <ErrorBox message={actionError} />
         {nextStatuses.length > 0 ? (
@@ -97,7 +97,7 @@ function AdminOrderDetailContent() {
       </section>
 
       <div className="grid gap-4 md:grid-cols-2">
-        <section className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-5">
+        <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-soft">
           <h2 className="font-bold">Items</h2>
           <OrderItemsTable items={order.order_items} />
           <div className="border-t border-stone-200 pt-3">
@@ -105,12 +105,12 @@ function AdminOrderDetailContent() {
           </div>
         </section>
 
-        <section className="flex flex-col gap-3 rounded-xl border border-stone-200 bg-white p-5 text-sm">
+        <section className="flex flex-col gap-3 rounded-3xl bg-white p-5 shadow-soft text-sm">
           <h2 className="font-bold">Customer</h2>
           <p>
             <span className="font-medium">{order.users.name}</span>
             <br />
-            {order.users.email} · {order.users.phone}
+            <span className="break-all">{order.users.email}</span> · {order.users.phone}
           </p>
           <h2 className="font-bold">Deliver to</h2>
           <p>

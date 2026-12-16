@@ -136,7 +136,7 @@ function CheckoutContent() {
           <h2 className="font-bold">Delivery address</h2>
 
           {addresses.map((a) => (
-            <label key={a.id} className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm ${
+            <label key={a.id} className={`flex cursor-pointer gap-3 rounded-2xl border p-3 text-sm ${
               selected === a.id ? "border-brand bg-cream" : "border-stone-200"}`}>
               <input type="radio" name="address" checked={selected === a.id} onChange={() => setSelected(a.id)} />
               <span>
@@ -149,7 +149,7 @@ function CheckoutContent() {
           ))}
 
           {addresses.length > 0 && (
-            <label className={`flex cursor-pointer gap-3 rounded-lg border p-3 text-sm ${
+            <label className={`flex cursor-pointer gap-3 rounded-2xl border p-3 text-sm ${
               selected === "new" ? "border-brand bg-cream" : "border-stone-200"}`}>
               <input type="radio" name="address" checked={selected === "new"} onChange={() => setSelected("new")} />
               <span className="font-medium">Use a new address</span>
@@ -158,15 +158,15 @@ function CheckoutContent() {
 
           {selected === "new" && (
             <div className="grid gap-3 sm:grid-cols-2">
-              <Field label="Full name" name="fullName" value={form.fullName} onChange={update} error={errors.fullName} />
-              <Field label="Phone (10 digits)" name="phone" inputMode="numeric" value={form.phone} onChange={update} error={errors.phone} />
+              <Field label="Full name" name="fullName" autoComplete="name" value={form.fullName} onChange={update} error={errors.fullName} />
+              <Field label="Phone (10 digits)" name="phone" inputMode="numeric" autoComplete="tel-national" value={form.phone} onChange={update} error={errors.phone} />
               <div className="sm:col-span-2">
-                <Field label="Address line" name="line1" value={form.line1} onChange={update} error={errors.line1} />
+                <Field label="Address line" name="line1" autoComplete="address-line1" value={form.line1} onChange={update} error={errors.line1} />
               </div>
               <Field label="Landmark (optional)" name="landmark" value={form.landmark} onChange={update} />
-              <Field label="City" name="city" value={form.city} onChange={update} error={errors.city} />
-              <Field label="Pincode" name="pincode" inputMode="numeric" value={form.pincode} onChange={update} error={errors.pincode} />
-              <label className="flex items-center gap-2 self-end pb-2 text-sm">
+              <Field label="City" name="city" autoComplete="address-level2" value={form.city} onChange={update} error={errors.city} />
+              <Field label="Pincode" name="pincode" inputMode="numeric" autoComplete="postal-code" value={form.pincode} onChange={update} error={errors.pincode} />
+              <label className="flex items-center gap-2 self-end pb-2 text-sm pointer-coarse:min-h-11">
                 <input type="checkbox" checked={saveAddress} onChange={(e) => setSaveAddress(e.target.checked)} />
                 Save this address
               </label>
@@ -177,7 +177,7 @@ function CheckoutContent() {
             <label htmlFor="note" className="text-sm font-medium text-stone-700">Note to restaurant (optional)</label>
             <textarea id="note" rows={2} value={note} onChange={(e) => setNote(e.target.value)}
               placeholder="e.g. Less spicy. Don't ring the bell, the dog will lose it"
-              className="rounded-md border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard" />
+              className="rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm outline-none focus:ring-2 focus:ring-mustard" />
           </div>
         </section>
 

@@ -57,7 +57,7 @@ function CartContent() {
         <p className="text-5xl">🛒</p>
         <h1 className="mt-3 font-display text-3xl">Cart&apos;s giving... nothing</h1>
         <p className="mt-1 text-stone-600">It&apos;s empty. Let&apos;s fix that.</p>
-        <Link href="/menu" className="mt-4 pressable inline-block rounded-full bg-brand px-5 py-2 text-sm font-semibold text-white">
+        <Link href="/menu" className="mt-4 pressable inline-block rounded-full bg-brand px-5 py-2 pointer-coarse:py-3 text-sm font-semibold text-white">
           Browse the menu
         </Link>
       </div>
@@ -70,9 +70,10 @@ function CartContent() {
   return (
     <div className="flex flex-col gap-4">
       <div className="flex items-center justify-between">
-        <h1 className="font-display text-3xl">Your cart</h1>
+        <h1 className="font-display text-2xl sm:text-3xl">Your cart</h1>
         <Button
           variant="secondary"
+          className="shrink-0 whitespace-nowrap"
           disabled={busy}
           onClick={() => window.confirm("Remove everything from your cart? No undo on this one.") && run(clearCart)}
         >
@@ -85,27 +86,27 @@ function CartContent() {
       <div className="grid gap-6 lg:grid-cols-3">
         <ul className="flex flex-col gap-3 lg:col-span-2">
           {cart.items.map((item) => (
-            <li key={item.id} className="flex flex-wrap items-center gap-x-4 gap-y-3 rounded-3xl bg-white shadow-soft p-3">
+            <li key={item.id} className="flex flex-wrap items-center gap-x-2 gap-y-3 rounded-3xl sm:gap-x-4 bg-white shadow-soft p-3">
               <FoodImage src={item.image} alt={item.name} className="h-16 w-16! shrink-0 rounded-2xl" />
               {/* On phones the name takes the rest of row 1 and the controls wrap to row 2. */}
-              <div className="min-w-0 flex-1 basis-[calc(100%-6rem)] sm:basis-0">
+              <div className="min-w-0 flex-1 basis-[calc(100%-6rem)] pl-1 sm:pl-0 sm:basis-0">
                 <p className="font-medium">{item.name}</p>
                 <p className="text-sm text-stone-500">{formatPrice(item.price)} each</p>
               </div>
 
               {/* Quantity stepper: "−" at 1 sends quantity 0, which the backend treats as remove. */}
-              <div className="flex items-center rounded-md border border-stone-300">
-                <button className="px-3 py-1 disabled:opacity-40" disabled={busy}
+              <div className="flex items-center rounded-full border border-stone-300">
+                <button className="h-9 w-10 text-lg disabled:opacity-40 pointer-coarse:size-11" disabled={busy}
                   onClick={() => run(() => updateQuantity(item.id, item.quantity - 1))}
                   aria-label={`Decrease ${item.name}`}>−</button>
                 <span className="w-8 text-center text-sm">{item.quantity}</span>
-                <button className="px-3 py-1 disabled:opacity-40" disabled={busy || item.quantity >= 10}
+                <button className="h-9 w-10 text-lg disabled:opacity-40 pointer-coarse:size-11" disabled={busy || item.quantity >= 10}
                   onClick={() => run(() => updateQuantity(item.id, item.quantity + 1))}
                   aria-label={`Increase ${item.name}`}>+</button>
               </div>
 
-              <p className="ml-auto w-24 text-right font-semibold">{formatPrice(item.lineTotal)}</p>
-              <button className="p-2 text-stone-500 hover:text-red-600 disabled:opacity-40" disabled={busy}
+              <p className="ml-auto text-right sm:w-24 font-semibold">{formatPrice(item.lineTotal)}</p>
+              <button className="size-9 text-stone-500 pointer-coarse:size-11 hover:text-red-600 disabled:opacity-40" disabled={busy}
                 onClick={() => run(() => removeItem(item.id))} aria-label={`Remove ${item.name}`}>✕</button>
             </li>
           ))}
@@ -129,7 +130,7 @@ function CartContent() {
           {belowMinimum ? (
             <Button disabled>Proceed to Checkout</Button>
           ) : (
-            <Link href="/checkout" className="pressable rounded-full bg-brand px-5 py-2 text-center text-sm font-semibold text-white hover:bg-brand-dark">
+            <Link href="/checkout" className="pressable rounded-full bg-brand px-5 py-2 pointer-coarse:py-3 text-center text-sm font-semibold text-white hover:bg-brand-dark">
               Proceed to Checkout
             </Link>
           )}

@@ -62,7 +62,7 @@ function OrderDetailContent() {
     return (
       <div className="flex flex-col gap-3">
         <ErrorBox message={loadError} />
-        <Link href="/orders" className="text-sm font-medium text-brand">← My Orders</Link>
+        <Link href="/orders" className="self-start py-1 text-sm font-medium text-brand pointer-coarse:py-3 pointer-coarse:-my-1">← My Orders</Link>
       </div>
     );
   }
@@ -72,7 +72,7 @@ function OrderDetailContent() {
 
   return (
     <div className="flex flex-col gap-4">
-      <Link href="/orders" className="text-sm font-medium text-brand">← My Orders</Link>
+      <Link href="/orders" className="self-start py-1 text-sm font-medium text-brand pointer-coarse:py-3 pointer-coarse:-my-1">← My Orders</Link>
 
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
