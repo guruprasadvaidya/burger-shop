@@ -5,6 +5,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { api, ApiError } from "@/lib/api";
 import type { MenuItemWithCategory, Paginated } from "@/lib/types";
+import { foodArt } from "@/lib/foodArt";
 import { formatPrice } from "@/lib/format";
 import MenuItemCard from "@/components/MenuItemCard";
 import Ticker from "@/components/Ticker";
@@ -25,13 +26,14 @@ export default function Home() {
 
   // The hero sticker names a real item and its live price, so it stays true when the admin edits the menu.
   const heroItem = featured?.find((item) => item.is_available && item.categories.name === "Burgers");
+  const heroArt = heroItem ? (heroItem.image_url ?? foodArt(heroItem.name, "Burgers").src) : "/food/classic.webp";
 
   return (
     <div className="flex flex-col gap-10">
-      <section className="overflow-hidden rounded-4xl bg-mustard text-ink shadow-soft">
+      <section className="overflow-hidden rounded-4xl bg-blush text-ink shadow-soft">
         <div className="grid items-center gap-6 px-6 py-10 sm:grid-cols-[3fr_2fr] sm:px-12 sm:py-16">
           <div>
-            <h1 className="font-display text-5xl leading-none sm:text-6xl lg:text-7xl">
+            <h1 className="font-display text-4xl leading-tight text-brand sm:text-5xl lg:text-6xl">
               No cap,
               <br />
               this burger ate.
@@ -44,21 +46,22 @@ export default function Home() {
               Say less, Order Now
             </Link>
           </div>
-          <div className="relative mx-auto w-44 sm:w-full sm:max-w-72">
-            <img src="/logo.svg" alt="" className="w-full -rotate-6" />
+          <div className="relative mx-auto w-64 sm:w-full sm:max-w-96">
+            <img src={heroArt} alt="" className="w-full" />
             {heroItem && (
               <Link
                 href={`/menu/${heroItem.id}`}
-                className="pressable absolute -bottom-3 -right-6 rotate-6 rounded-2xl bg-white px-4 py-2 text-center sm:-right-2"
+                className="pressable absolute -right-3 bottom-0 rotate-6 rounded-2xl bg-white px-4 py-2 text-center sm:right-0"
               >
                 <span className="block text-xs font-semibold">{heroItem.name}</span>
-                <span className="block font-display text-2xl leading-tight text-brand">{formatPrice(heroItem.price)}</span>
+                <span className="block text-2xl font-extrabold leading-tight text-brand">{formatPrice(heroItem.price)}</span>
               </Link>
             )}
           </div>
         </div>
         {/* Real business rules only: no invented claims or fake reviews. */}
         <Ticker phrases={["Free delivery from ₹500", "Cash on delivery, no stress", "Stalk your order live"]} />
+        <div aria-hidden="true" className="checkerboard h-6" />
       </section>
 
       <section>

@@ -1,7 +1,7 @@
 "use client";
 
 import { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, ApiError } from "@/lib/api";
 import type { User } from "@/lib/types";
 
 export type SignupInput = {
@@ -51,8 +51,10 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const logout = useCallback(async () => {
     try {
       await api<void>("/auth/logout", { method: "POST" });
-    } catch {
-      // 401 here means the session had already expired; the user is logged out either way.
+    } catch (err) {
+      // 401 means the session had already expired, so the user is logged out either way.
+      // Anything else (offline, server down) means the cookie is still there: don't pretend it worked.
+      if (!(err instanceof ApiError && err.status === 401)) throw err;
     }
     setUser(null);
   }, []);

@@ -1,3 +1,4 @@
+/* eslint-disable @next/next/no-img-element */
 "use client";
 
 import { useEffect, useState } from "react";
@@ -65,10 +66,16 @@ export default function MenuPage() {
 
   return (
     <div className="flex flex-col gap-5">
-      <div>
-        <h1 className="font-display text-4xl">The menu ate</h1>
-        <p className="mt-1 text-stone-600">Now it&apos;s your turn.</p>
-      </div>
+      <section className="overflow-hidden rounded-4xl bg-blush text-ink shadow-soft">
+        <div className="flex items-center justify-between gap-2 px-6 sm:px-10">
+          <div className="py-8">
+            <h1 className="font-display text-3xl leading-tight text-brand sm:text-5xl">The menu ate</h1>
+            <p className="mt-2 text-lg">Now it&apos;s your turn.</p>
+          </div>
+          <img src="/food/combo_cheese.webp" alt="" className="-mr-3 w-36 shrink-0 sm:mr-0 sm:w-60" />
+        </div>
+        <div aria-hidden="true" className="checkerboard h-6" />
+      </section>
 
       <input
         type="search"

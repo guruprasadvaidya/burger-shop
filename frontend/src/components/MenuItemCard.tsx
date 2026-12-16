@@ -20,7 +20,7 @@ export default function MenuItemCard({ item }: { item: MenuItemWithCategory }) {
   return (
     <div className="flex flex-col overflow-hidden group rounded-3xl bg-white shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift">
       <Link href={`/menu/${item.id}`}>
-        <FoodImage src={item.image_url} alt={item.name} category={item.categories.name} className="h-44 text-8xl" dimmed={!item.is_available} />
+        <FoodImage src={item.image_url} alt={item.name} category={item.categories.name} className="h-56" dimmed={!item.is_available} />
       </Link>
       <div className="flex flex-1 flex-col gap-2 p-4">
         <div className="flex items-start justify-between gap-2">

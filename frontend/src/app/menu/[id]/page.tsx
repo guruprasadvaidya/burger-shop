@@ -40,7 +40,7 @@ export default function MenuItemPage() {
     <div className="flex flex-col gap-4">
       <Link href="/menu" className="text-sm font-medium text-brand">← Back to menu</Link>
       <div className="grid gap-6 overflow-hidden rounded-3xl bg-white shadow-soft md:grid-cols-2">
-        <FoodImage src={item.image_url} alt={item.name} className="h-64 text-9xl md:h-full md:min-h-96" dimmed={!item.is_available} />
+        <FoodImage src={item.image_url} alt={item.name} className="h-72 md:h-full md:min-h-96" dimmed={!item.is_available} />
         <div className="flex flex-col gap-4 p-6">
           <div className="flex items-start justify-between gap-3">
             <h1 className="font-display text-3xl">{item.name}</h1>
